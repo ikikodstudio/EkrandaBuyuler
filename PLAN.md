@@ -830,3 +830,10 @@ javap ile doğrulandı) → oyuncunun oyununda da geçerli.
   (EE `0.2.0+mc1.21.2-1.21.3`); `modmenu` ✔ (12.0.1); pencere öne gelmedi.
 - 1.21: `check` ✔; `gametest` ✔ (331/0, 22 görüntü; satır içi kabarcık kuralı 08'de doğru); `max` (1.21.1) ✔;
   `birlikte` ✔ ve `max+birlikte` ✔ (EE `0.2.0+mc1.21-1.21.1`); `modmenu` ✔ (11.0.5); pencere öne gelmedi.
+
+**1.21.2–1.21.4 tek jar ✅ (soru 1, 2026-12-12):** 1.21.2 ve 1.21.4 düğümlerinin jar'larındaki bütün sınıflar
+bayt bayt aynı (yalnızca `fabric.mod.json` aralığı ve MANIFEST farklı); 1.21.2 düğümünün jar'ı 1.21.4'te
+`gametest-max` ✔ ve `max+birlikte` ✔ (EE `0.2.0+mc1.21.4-1.21.5`). → 1.21.4 düğümü kaldırıldı, **10 düğüm / 10 jar**
+(`+mc1.21.2-1.21.4`). Loader alt sınırı 0.16.8 (EE'nin 1.21.2–1.21.3 grubu; 1.21.4'te oyuncunun Fabric API'si zaten
+0.16.9 ister). `-max` testi için toml'a `test.max_ee_title` / `test.max_modmenu` eklendi (grup EE'nin iki grubuna
+yayıldığı için). 1.21.4 kodu (`>=1.21.4` dalları) yerinde: `-max` düğümü 1.21.4 olarak derlenir.

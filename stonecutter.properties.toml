@@ -16,6 +16,7 @@ loomx.loom_version = "1.19.7"
 #   deps.modmenu           Mod Menu (yalnızca derleme ve gametest-modmenu; Modrinth'te o sürüm için en yeni kararlı)
 #   test.max_mc / test.max_fabric_api  ./test.sh gametest-max: grubun en yüksek sürümü
 #   test.ee_title          ./test.sh gametest-birlikte: Ekranda Envanter'in o sürümü kapsayan jar'ının başlığı
+#   test.max_ee_title / test.max_modmenu  grup EE'nin iki grubuna yayılıyorsa en yüksek sürüm için (yoksa yukarıdakiler)
 
 ["1.21-fabric"]
 mod.mc_compat = ">=1.21 <=1.21.1"
@@ -28,26 +29,19 @@ test.max_fabric_api = "0.116.19+1.21.1"
 test.ee_title = "1.21-1.21.1"
 
 ["1.21.2-fabric"]
-mod.mc_compat = ">=1.21.2 <=1.21.3"
-mod.mc_title = "1.21.2-1.21.3"
+# 1.21.2–1.21.4 tek jar: 1.21.2 ve 1.21.4'e karşı derlenen sınıflar bayt bayt aynı, jar 1.21.4'te oyun testinden
+# geçiyor (PLAN §11.13). 1.21.5 ayrı: büyü gizleme bileşeni (TOOLTIP_DISPLAY) ve Inventory.getSelectedItem.
+# Loader alt sınırı EE'nin 1.21.2–1.21.3 grubununki (1.21.4'te Fabric API'nin kendisi 0.16.9 ister).
+mod.mc_compat = ">=1.21.2 <=1.21.4"
+mod.mc_title = "1.21.2-1.21.4"
 deps.fabric_api = "0.114.1+1.21.3"
 deps.fabric_loader_min = "0.16.8"
 deps.modmenu = "12.0.1"
-test.max_mc = "1.21.3"
-test.max_fabric_api = "0.114.1+1.21.3"
-test.ee_title = "1.21.2-1.21.3"
-
-["1.21.4-fabric"]
-# 1.21.5 ayrı jar: büyü gizleme bileşeni (TOOLTIP_DISPLAY) ve Inventory.getSelectedItem 1.21.5'te geldi (PLAN §11.1)
-mod.mc_compat = "1.21.4"
-mod.mc_title = "1.21.4"
-deps.fabric_api = "0.119.4+1.21.4"
-deps.fabric_loader_min = "0.16.9"
-deps.modmenu = "13.0.4"
-# Tek sürümlü grup; gametest-max burada dağıtılacak (ara adlı) jar'ın kendisini dener
 test.max_mc = "1.21.4"
 test.max_fabric_api = "0.119.4+1.21.4"
-test.ee_title = "1.21.4-1.21.5"
+test.max_modmenu = "13.0.4"
+test.ee_title = "1.21.2-1.21.3"
+test.max_ee_title = "1.21.4-1.21.5"
 
 ["1.21.5-fabric"]
 mod.mc_compat = "1.21.5"

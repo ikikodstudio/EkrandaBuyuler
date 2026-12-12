@@ -42,7 +42,7 @@ yapısı, betikleri ve kodu kopyalanabilir.
     "Claude Code yardımıyla yapıldı; fikir, tasarım ve testler bana ait."
 
 ## Çoklu sürüm (Stonecutter)
-- Düğümler `<mc>-fabric`; v0.2'de 11 düğüm (1.21 → 26.4, PLAN.md §11.1). Sürüm bilgileri (Fabric API, loader alt
+- Düğümler `<mc>-fabric`; v0.2'de 10 düğüm (1.21 → 26.4; 1.21.2–1.21.4 tek jar, PLAN.md §11.1). Sürüm bilgileri (Fabric API, loader alt
   sınırı, Mod Menu, en yüksek sürüm testi, Ekranda Envanter jar başlığı) tek dosyada: `stonecutter.properties.toml`.
   Fabric Loader alt sınırları Ekranda Envanter'in gruplarındakiyle aynı kalır.
 - Kaynak kodda Mojang adları. Sürüm koşulları (`//? if >=…`) **yalnızca `compat/` ve `fabric/`** içinde;

@@ -27,7 +27,6 @@ stonecutter {
         version("1.21.9-fabric", "1.21.9")
         version("1.21.6-fabric", "1.21.6")
         version("1.21.5-fabric", "1.21.5")
-        version("1.21.4-fabric", "1.21.4")
         version("1.21.2-fabric", "1.21.2")
         version("1.21-fabric", "1.21")
         vcsVersion = "26.2-fabric"

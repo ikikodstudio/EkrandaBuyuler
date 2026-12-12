@@ -2,7 +2,7 @@
 # Mod jar'ını derler ve dist/ klasörüne koyar. Jar'ı mods klasörüne kendin kopyalarsın.
 #   ./build.sh            → varsayılan düğüm (26.2-fabric)
 #   ./build.sh 26.2-fabric → belirli düğüm
-#   ./build.sh all        → tüm düğümler (11 jar, PLAN.md §11.1)
+#   ./build.sh all        → tüm düğümler (10 jar, PLAN.md §11.1)
 set -euo pipefail
 cd "$(dirname "$0")"
 source scripts/ortam.sh

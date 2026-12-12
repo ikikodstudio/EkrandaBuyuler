@@ -165,10 +165,12 @@ oyun_testi() {
     return $durum
 }
 
-# Ekranda Envanter'in düğüme uyan jar'ını yan-modlar/'a koyar (yan-modlar/referans/ yerinde kalır)
+# Ekranda Envanter'in düğüme uyan jar'ını yan-modlar/'a koyar (yan-modlar/referans/ yerinde kalır).
+# ee_jar_hazirla <düğüm> [max]: max ile grubun en yüksek sürümünü kapsayan jar (test.max_ee_title, yoksa test.ee_title)
 ee_jar_hazirla() {
     local baslik jar="${EKRANDA_ENVANTER_JAR:-}"
     baslik="$(toml_oku "$1" test.ee_title)"
+    if [ "${2:-}" = max ] && [ -n "$(toml_oku "$1" test.max_ee_title)" ]; then baslik="$(toml_oku "$1" test.max_ee_title)"; fi
     if [ -z "$jar" ]; then
         jar="$(ls -1t "${EKRANDA_ENVANTER_DIR:-../EkrandaEnvanter}"/dist/ekrandaenvanter-*+mc"$baslik".jar 2>/dev/null | head -n 1 || true)"
     fi
@@ -204,7 +206,9 @@ gametest_max() {
     local d="$1" ek="${2:-}" max_mc max_api mm
     max_mc="$(toml_oku "$d" test.max_mc)"
     max_api="$(toml_oku "$d" test.max_fabric_api)"
-    mm="$(toml_oku "$d" deps.modmenu)"
+    # Grup, EE'nin iki grubuna yayılıyorsa en yüksek sürümün Mod Menu'sü ayrı (test.max_modmenu)
+    mm="$(toml_oku "$d" test.max_modmenu)"
+    [ -n "$mm" ] || mm="$(toml_oku "$d" deps.modmenu)"
     if [ -z "$max_mc" ] || [ -z "$max_api" ]; then
         echo "[$d] bölümünde test.max_mc / test.max_fabric_api yok (karartılmamış tek sürümlü grup): atlandı" >&2
         return 2
@@ -213,7 +217,7 @@ gametest_max() {
         -Pekranda.maxFabricApi="$max_api" -Pekranda.maxModMenu="$mm")
     local ad="$d-max"
     case "$ek" in
-        birlikte) ee_jar_hazirla "$d" || return 1; args+=(-Pekranda.yanModlar=true); ad="$d-max-birlikte" ;;
+        birlikte) ee_jar_hazirla "$d" max || return 1; args+=(-Pekranda.yanModlar=true); ad="$d-max-birlikte" ;;
         modmenu) args+=(-Pekranda.modmenu=true); ad="$d-max-modmenu" ;;
         "") ;;
         *) echo "HATA: bilinmeyen ek: $ek (birlikte|modmenu)" >&2; return 2 ;;
