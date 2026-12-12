@@ -103,6 +103,16 @@ public final class TestCompat {
         *///?}
     }
 
+    /** GUI ölçeği değişince arayüzü yeniden boyutlandırır. */
+    public static void resizeGui(Minecraft mc) {
+        // 26.1: resizeDisplay → resizeGui
+        //? if >=26.1 {
+        mc.resizeGui();
+        //?} else {
+        /*mc.resizeDisplay();
+        *///?}
+    }
+
     /** Kısmi tik 0'a sabitlenir: iki kare arasında gerçek zamana bağlı hareket (bulut, el) olmasın. */
     public static TestScreenshotOptions withFixedPartialTick(TestScreenshotOptions options) {
         // 26.1: withTickDelta → withDeltaTicks

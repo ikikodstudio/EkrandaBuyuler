@@ -27,7 +27,7 @@ val modMenuVersion: String = if (maxOf == null) nodeProp("deps.modmenu")
 // compat/mixin/: eylem çubuğu yazısının salt okunur accessor'ı her sürümde; 1.21–1.21.5'te ayrıca eşya adı sarmalayıcısı
 // (o sürümlerde Fabric'te ayrı HUD parçası yok; dosya diğer sürümlerde tümüyle yorum satırı)
 val mixinClasses = listOf("OverlayMessageAccessor") +
-    (if (sc.current.parsed < "1.21.6") listOf<String>() else listOf())
+    (if (sc.current.parsed < "1.21.6") listOf("SelectedItemNameMixin") else listOf())
 
 // Sürüme özel derleme farkları (yalnızca bu dosyada ve compat/ + fabric/ paketlerinde)
 val requiredJava: JavaVersion = when {
@@ -94,8 +94,11 @@ fabricApi {
 
 // Oyun testi Mod Menu girişini dener (gametest/ModMenuCheck, yalnızca Mod Menu yüklüyken çalışır).
 // "gametest" kaynak kümesi yukarıdaki configureTests ile oluştuğu için bu satır onun arkasında.
+// 1.21.x: Mod Menu jar'ı karartılmış adlarla; Loom'un "mod…" yapılandırması (configureTests oluşturur) onu Mojang
+// adlarına çevirir
 dependencies {
-    "gametestCompileOnly"("com.terraformersmc:modmenu:$modMenuVersion")
+    if (sc.current.parsed >= "26.1") "gametestCompileOnly"("com.terraformersmc:modmenu:$modMenuVersion")
+    else "modGametestCompileOnly"("com.terraformersmc:modmenu:$modMenuVersion")
 }
 
 loom {

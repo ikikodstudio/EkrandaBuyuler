@@ -13,8 +13,11 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 //?} else {
 /*import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 *///?}
+// 1.21.6: HudElementRegistry (eşya adı öğesi HELD_ITEM_TOOLTIP); öncesinde compat/mixin/SelectedItemNameMixin
+//? if >=1.21.6 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+//?}
 //? if >=26.4 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
@@ -47,7 +50,8 @@ public final class EkrandaBuyulerFabric implements ClientModInitializer {
     }
 
     /**
-     * Mixin yok: vanilya eşya adı öğesi sarmalanır. Liste yoksa vanilya öğesi olduğu gibi çizilir;
+     * Vanilya eşya adı öğesi sarmalanır (1.21.6+ Fabric HUD API; 1.21–1.21.5'te aynı işi
+     * compat/mixin/SelectedItemNameMixin yapar). Liste yoksa vanilya öğesi olduğu gibi çizilir;
      * varsa ad yukarı kaydırılarak çizilir ve büyüler altına eklenir.
      */
     private static void registerHud() {
@@ -67,13 +71,21 @@ public final class EkrandaBuyulerFabric implements ClientModInitializer {
                         () -> vanilla.extractRenderState(graphics));
             }
         });
-        *///?} else {
+        *///?} else if >=26.1 {
         // 26.1–26.3: HudElement.extractRenderState(GuiGraphicsExtractor, DeltaTracker)
         HudElementRegistry.replaceElement(VanillaHudElements.HELD_ITEM_TOOLTIP, vanilla -> (graphics, delta) -> {
             Minecraft mc = Minecraft.getInstance();
             EnchantmentHud.INSTANCE.render(new GuiCanvas(graphics, mc.font), mc,
                     () -> vanilla.extractRenderState(graphics, delta));
         });
-        //?}
+        //?} else if >=1.21.6 {
+        /*// 1.21.6–1.21.11: HudElement.render(GuiGraphics, DeltaTracker)
+        HudElementRegistry.replaceElement(VanillaHudElements.HELD_ITEM_TOOLTIP, vanilla -> (graphics, delta) -> {
+            Minecraft mc = Minecraft.getInstance();
+            EnchantmentHud.INSTANCE.render(new GuiCanvas(graphics, mc.font), mc, () -> vanilla.render(graphics, delta));
+        });
+        *///?} else {
+        /*// 1.21–1.21.5: Fabric'te eşya adı HUD parçası yok → compat/mixin/SelectedItemNameMixin
+        *///?}
     }
 }

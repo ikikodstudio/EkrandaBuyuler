@@ -5,6 +5,7 @@ import com.ikikodstudio.ekrandabuyuler.compat.Enchantments;
 import com.ikikodstudio.ekrandabuyuler.compat.GuiCanvas;
 import com.ikikodstudio.ekrandabuyuler.compat.HudState;
 import com.ikikodstudio.ekrandabuyuler.compat.InventoryModPanels;
+import com.ikikodstudio.ekrandabuyuler.compat.McCompat;
 import com.ikikodstudio.ekrandabuyuler.core.BlockFit;
 import com.ikikodstudio.ekrandabuyuler.core.ColorRule;
 import com.ikikodstudio.ekrandabuyuler.core.CrosshairClearance;
@@ -66,7 +67,7 @@ public final class EnchantmentHud {
     public void tick(Minecraft mc) {
         // Vanilya: Hud.tick(paused) duraklatılmışken ilerlemez; oyuncu yoksa hiçbir şey yapmaz
         if (mc.player == null || mc.isPaused()) return;
-        ItemStack selected = mc.player.getInventory().getSelectedItem();
+        ItemStack selected = McCompat.selectedItem(mc.player);
         timer.tick(selected, selected.isEmpty(), mc.options.notificationDisplayTime().get());
         current = selected;
     }

@@ -8,13 +8,18 @@ import com.ikikodstudio.ekrandabuyuler.core.StatusBars;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+//? if >=1.21.11 {
 import net.minecraft.core.component.DataComponents;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+// 1.21.11: saldırı menzili bileşeni (öncesinde yok; gösterge yalnızca hedefe bakar)
+//? if >=1.21.11 {
 import net.minecraft.world.item.component.AttackRange;
+//?}
 
 /**
  * HUD'daki vanilya öğelerinin o anki durumu (26.2 Hud kodunun aynası): durum çubukları ve saldırı göstergesi.
@@ -69,7 +74,11 @@ public final class HudState {
         Entity target = mc.crosshairPickEntity;
         if (player == null || !(target instanceof LivingEntity) || player.getAttackStrengthScale(0) < 1) return false;
         if (player.getCurrentItemAttackStrengthDelay() <= 5 || !target.isAlive()) return false;
+        //? if >=1.21.11 {
         AttackRange range = player.getActiveItem().get(DataComponents.ATTACK_RANGE);
         return range == null || mc.hitResult != null && range.isInRange(player, mc.hitResult.getLocation());
+        //?} else {
+        /*return true;
+        *///?}
     }
 }

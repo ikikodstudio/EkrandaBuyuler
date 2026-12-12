@@ -783,3 +783,16 @@ pencere odağı izleyicisi), CLAUDE.md. Etkin Stonecutter sürümü hep 26.2 kal
   kabarcıklar `renderPlayerHealth` içinde ama yeri ve görünme koşulu aynı). **Plan dışı küçük fark:** ≤1.21.5'te
   eylem çubuğu yazısı alfa > 8 iken çizilir (sonrasında alfa > 0); engel süre > 0 iken sayıldığı için liste yazının
   son ~1 karesinde (göz fark etmez) hâlâ yukarıdadır. Ayrı dal açılmadı.
+- 26.1 `gametest-max` (26.1.2) ✔ ve `max+birlikte` ✔ (yukarıdaki turda unutulmuştu, 1.21.11 ile birlikte çalıştırıldı).
+
+**1.21.11 ✅ (2026-12-12):** ilk karartılmış sürüm (Mojang adları Loom ile).
+- Kod (`compat/`, `fabric/`): `GuiCanvas` `drawString`/`drawStringWithBackdrop` (<26.1), pose dalı (<1.21.6);
+  `McCompat.selectedItem` (<1.21.5 `getSelected`), anlatıcı değiştiricisi (<1.21.9 `Screen.hasControlDown`);
+  `HudState` saldırı menzili yalnızca ≥1.21.11; `Enchantments` görünürlüğü (<1.21.5 `hide_tooltip` +
+  `show_in_tooltip`, `withTooltip(true)` eşitliği); `HudElement.render` dalı (1.21.6–1.21.11);
+  `compat/mixin/SelectedItemNameMixin` (<1.21.6, `@WrapOperation`, henüz denenmedi). `hud/EnchantmentHud` artık
+  seçili eşyayı `McCompat`'tan alıyor (koşulsuz kalsın diye).
+- Oyun testi: `TestCompat.resizeGui` (<26.1 `resizeDisplay`); Mod Menu oyun testi bağımlılığı 1.21.x'te
+  `modGametestCompileOnly` (karartılmış jar Mojang adlarına çevrilir).
+- Sonuç: `check` ✔; `gametest` ✔ (sayaç 331/0, 22 görüntü, 18 eylem çubuğu); `gametest-max` (1.21.11) ✔;
+  `gametest-birlikte` ✔ (EE `0.2.0+mc1.21.11`); `max+birlikte` ✔; `gametest-modmenu` ✔ (17.0.1); pencere öne gelmedi.

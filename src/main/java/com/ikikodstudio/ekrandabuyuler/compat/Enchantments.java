@@ -19,7 +19,10 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.ItemStack;
+// 1.21.5: tooltip_display bileşeni (öncesinde hide_tooltip bileşeni + büyü bileşeninin show_in_tooltip alanı)
+//? if >=1.21.5 {
 import net.minecraft.world.item.component.TooltipDisplay;
+//?}
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
@@ -36,16 +39,30 @@ public final class Enchantments {
     public static List<Entry> read(ItemStack stack, HolderLookup.Provider registries) {
         List<Entry> out = new ArrayList<>();
         if (stack.isEmpty()) return out;
-        TooltipVisibility visibility = visibility(stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT));
-        if (visibility.showsEnchantments()) {
-            addAll(out, stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY), registries);
-        }
-        if (visibility.showsStoredEnchantments()) {
-            addAll(out, stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY), registries);
-        }
+        ItemEnchantments enchantments = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        ItemEnchantments stored = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+        TooltipVisibility visibility = visibility(stack, enchantments, stored);
+        if (visibility.showsEnchantments()) addAll(out, enchantments, registries);
+        if (visibility.showsStoredEnchantments()) addAll(out, stored, registries);
         return out;
     }
 
+    /** Eşyanın ipucu gizleme bilgisi → Minecraft'tan bağımsız kural (core/TooltipVisibility). */
+    private static TooltipVisibility visibility(ItemStack stack, ItemEnchantments enchantments, ItemEnchantments stored) {
+        //? if >=1.21.5 {
+        return visibility(stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT));
+        //?} else {
+        /*// 1.21.5 öncesi: hide_tooltip tüm ipucunu gizler; büyü bileşenleri show_in_tooltip alanını kendisi taşır
+        // (alan paket içi; equals onu da karşılaştırdığı için withTooltip(true) ile eşitlik = gösteriliyor).
+        // hide_additional_tooltip saklanan büyüleri gizlemez (vanilya kitap ipucu ItemEnchantments'tan gelir).
+        Set<String> hidden = new HashSet<>();
+        if (!enchantments.equals(enchantments.withTooltip(true))) hidden.add(TooltipVisibility.ENCHANTMENTS);
+        if (!stored.equals(stored.withTooltip(true))) hidden.add(TooltipVisibility.STORED_ENCHANTMENTS);
+        return new TooltipVisibility(stack.has(DataComponents.HIDE_TOOLTIP), hidden);
+        *///?}
+    }
+
+    //? if >=1.21.5 {
     /** Oyunun TooltipDisplay bileşeni → Minecraft'tan bağımsız kural (core/TooltipVisibility). */
     public static TooltipVisibility visibility(TooltipDisplay display) {
         Set<String> hidden = new HashSet<>();
@@ -55,6 +72,7 @@ public final class Enchantments {
         }
         return new TooltipVisibility(display.hideTooltip(), hidden);
     }
+    //?}
 
     /**
      * Vanilya ItemEnchantments.addToTooltip sırası: önce "minecraft:tooltip_order" etiketindeki sırayla,

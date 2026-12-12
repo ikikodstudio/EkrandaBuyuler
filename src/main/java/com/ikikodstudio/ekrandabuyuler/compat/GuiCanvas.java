@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * HUD kodunun gördüğü ince çizim arayüzü. GuiGraphics sürüm farkları (ad, yöntem adları, pose türü) yalnızca burada.
- * v0.1'de yalnız 26.2; v0.2'de koşullu dallar buraya eklenir.
+ * Sınıf adı 26.1'de değişti (GuiGraphics → GuiGraphicsExtractor); stonecutter.gradle.kts'teki dize değişimiyle çevrilir.
  */
 public final class GuiCanvas {
     private final GuiGraphicsExtractor g;
@@ -35,22 +35,40 @@ public final class GuiCanvas {
 
     // 26.1: drawString → text
     public void text(Component text, int x, int y, int argb, boolean shadow) {
+        //? if >=26.1 {
         g.text(font, text, x, y, argb, shadow);
+        //?} else {
+        /*g.drawString(font, text, x, y, argb, shadow);
+        *///?}
     }
 
     /** Vanilya eşya adıyla aynı çizim: erişilebilirlikteki "yazı arka planı" ayarına uyar. */
     public void textWithBackdrop(Component text, int x, int y, int argb) {
+        // 26.1: drawStringWithBackdrop → textWithBackdrop
+        //? if >=26.1 {
         g.textWithBackdrop(font, text, x, y, font.width(text), argb);
+        //?} else {
+        /*g.drawStringWithBackdrop(font, text, x, y, font.width(text), argb);
+        *///?}
     }
 
     /** Sonraki çizimleri dikeyde kaydırır ({@link #pop()} ile geri alınır). */
     public void pushOffsetY(float dy) {
-        // 26.1+: pose() 2B Matrix3x2fStack (1.21.6 öncesi PoseStack; v0.2'de koşullu)
+        // 1.21.6: pose() 2B Matrix3x2fStack oldu (önceden 3B PoseStack)
+        //? if >=1.21.6 {
         g.pose().pushMatrix();
         g.pose().translate(0f, dy);
+        //?} else {
+        /*g.pose().pushPose();
+        g.pose().translate(0f, dy, 0f);
+        *///?}
     }
 
     public void pop() {
+        //? if >=1.21.6 {
         g.pose().popMatrix();
+        //?} else {
+        /*g.pose().popPose();
+        *///?}
     }
 }

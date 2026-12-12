@@ -6,8 +6,13 @@ import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+// 1.21.9: InputQuirks (macOS Cmd kuralı); öncesinde Screen.hasControlDown aynı işi yapıyor
+//? if >=1.21.9 {
 import net.minecraft.client.input.InputQuirks;
+//?}
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 /** Sürümden sürüme değişen küçük Minecraft çağrıları (Ekranda Envanter'deki McCompat'tan alındı). */
 public final class McCompat {
@@ -24,6 +29,16 @@ public final class McCompat {
         mc.gui.setScreen(screen);
         //?} else {
         /*mc.setScreen(screen);
+        *///?}
+    }
+
+    /** Oyuncunun elindeki (seçili yuvadaki) eşya. */
+    public static ItemStack selectedItem(Player player) {
+        // 1.21.5: Inventory.getSelected → getSelectedItem
+        //? if >=1.21.5 {
+        return player.getInventory().getSelectedItem();
+        //?} else {
+        /*return player.getInventory().getSelected();
         *///?}
     }
 
@@ -47,13 +62,19 @@ public final class McCompat {
         /*boolean ctrl = InputConstants.isKeyDown(InputConstants.KEY_LCONTROL) || InputConstants.isKeyDown(InputConstants.KEY_RCONTROL);
         boolean cmd = InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY
                 && (InputConstants.isKeyDown(InputConstants.KEY_LGUI) || InputConstants.isKeyDown(InputConstants.KEY_RGUI));
-        *///?} else {
+        *///?} else if >=1.21.9 {
         Window w = mc.getWindow();
         boolean ctrl = InputConstants.isKeyDown(w, InputConstants.KEY_LCONTROL) || InputConstants.isKeyDown(w, InputConstants.KEY_RCONTROL);
         // 1.21.9: InputQuirks — macOS'ta düzenleme kısayolları Cmd ile
         boolean cmd = InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY
                 && (InputConstants.isKeyDown(w, InputConstants.KEY_LSUPER) || InputConstants.isKeyDown(w, InputConstants.KEY_RSUPER));
-        //?}
+        //?} else {
+        /*// 1.21.9 öncesi: vanilya anlatıcı kısayolu Screen.hasControlDown (macOS'ta Cmd); Ctrl her sistemde sayılır
+        Window w = mc.getWindow();
+        boolean ctrl = InputConstants.isKeyDown(w.getWindow(), InputConstants.KEY_LCONTROL)
+                || InputConstants.isKeyDown(w.getWindow(), InputConstants.KEY_RCONTROL);
+        boolean cmd = Screen.hasControlDown();
+        *///?}
         return ctrl || cmd;
     }
 

@@ -79,7 +79,7 @@ final class TestSupport {
         context.getInput().resizeWindow(width, height);
         context.runOnClient(mc -> {
             mc.options.guiScale().set(guiScale);
-            mc.resizeGui();
+            TestCompat.resizeGui(mc);
         });
         context.waitTicks(2);
     }
