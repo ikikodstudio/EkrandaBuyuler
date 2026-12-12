@@ -1,6 +1,6 @@
 # Değişiklikler / Changelog
 
-## 0.1.0 (yayımlanmadı / unreleased) · Minecraft 26.2 · Fabric
+## 0.1.0 (yayımlandı / released: 2026-12-12) · Minecraft 26.2 · Fabric
 
 **Türkçe**
 - İlk sürüm.
