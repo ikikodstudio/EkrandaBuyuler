@@ -666,8 +666,8 @@ anlatıcı kısayolu (< 1.21.9: `Screen.hasControlDown()`, macOS'ta Cmd) `javap`
 8. **1.21.4**: eski gizleme (`HIDE_TOOLTIP`, `showInTooltip`), `getSelected()`; Fabric oyun testi API'sinin olduğu son sürüm.
 9. **1.21.2**: eski oyun testi düzeneği (`gametest/legacy/`, EE'den uyarlanır). 1.21.2–1.21.4 birleştirme denemesi (soru 1).
 10. **1.21**: kabarcık kuralı (`renderPlayerHealth` içinde), eski düzenek.
-11. Bitiş: `./test.sh tum-surumler` temiz, `./build.sh all` (11 jar + SHA256SUMS), README (TR+EN) "hangi sürüme hangi
-    dosya" tablosu, CHANGELOG 0.2.0, KONTROL.md, `mod.version = 0.2.0`. Release **onayla**.
+11. Bitiş: `./test.sh tum-surumler` temiz, `./build.sh all` (10 jar + SHA256SUMS; 1.21.2–1.21.4 birleşti), README (TR+EN) "hangi sürüme hangi
+    dosya" tablosu, CHANGELOG 0.2.0, KONTROL-v0.2.md, `mod.version = 0.2.0`. Release **onayla**.
 12. (Ayrı iş, onayla) ObjectShare (§11.6).
 
 ### 11.9 İndirmeler

@@ -59,6 +59,9 @@ yapısı, betikleri ve kodu kopyalanabilir.
   (ekran izni gerekmez). Görsel değişiklikten sonra çalıştır ve görüntülere bak.
 - `./test.sh gametest-modmenu` → aynı oyun testleri Mod Menu yüklüyken (görüntüler `build/ekran-goruntuleri/<düğüm>-modmenu/`)
 - Yeni oyun testi sınıfı → `build.gradle.kts` içindeki `processGametestResources` listesine de ekle.
+- 1.21–1.21.3'te Fabric'in oyun testi API'si yok: aynı test sınıfları, API'nin kullandığımız kadarını aynı adlarla
+  veren uyum katmanıyla (`src/gametest/java/net/fabricmc/…`, `gametest/legacy/`) çalışır; testte yeni bir API çağrısı
+  kullanırsan oraya da ekle. Yalnızca <1.21.4 düğümlerde derlenir, jar'a girmez.
 - `./test.sh gametest-birlikte [düğüm]` → Ekranda Envanter'in o sürüm jar'ı ile birlikte (git'e girmeyen `yan-modlar/`
   üzerinden; jar `EKRANDA_ENVANTER_JAR` ya da `${EKRANDA_ENVANTER_DIR:-../EkrandaEnvanter}/dist/` içindeki
   `+mc<test.ee_title>` jar'ı; görüntüler `build/ekran-goruntuleri/<düğüm>-birlikte/`)

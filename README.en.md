@@ -2,7 +2,7 @@
 
 [Türkçe](README.md)
 
-A client-side Fabric mod for Minecraft Java Edition 26.2. When you switch the held item, the game briefly shows the
+A client-side Fabric mod for Minecraft Java Edition 1.21 – 26.4. When you switch the held item, the game briefly shows the
 item's name above the hotbar; this mod lists the item's **enchantments** right under that name.
 ("Ekranda Büyüler" is Turkish for "enchantments on screen".)
 The list appears with the name and fades out with it. For items without enchantments, or with the mod turned off,
@@ -22,6 +22,8 @@ the screen looks exactly like the vanilla game.
   (that line counts towards the limit). At least one enchantment is always shown; the list is never just "+K more".
 - On small screens the list stays below the crosshair; if it would overlap the heart, armor or air rows it moves
   above them. It also stays below the large attack indicator shown while looking at a mob.
+- While the action bar shows a message (e.g. "Press Left Shift to Dismount" after mounting a horse), the list moves
+  above it and goes back once the message is gone.
 - If an item's tooltip hides its enchantments (e.g. reward items in custom maps), no list is shown.
 
 ![Enchanted book](docs/ekran-goruntuleri/buyulu-kitap.png)
@@ -58,16 +60,26 @@ moved with the layout editor, the list follows its new position.
 
 ![Together with Ekranda Envanter](docs/ekran-goruntuleri/ekranda-envanter-ile.png)
 
-## Download
+## Download: which file for which Minecraft version?
 
-The file is in the **[v0.1.0 release (GitHub Releases)](https://github.com/ikikodstudio/EkrandaBuyuler/releases/tag/v0.1.0)**.
-This version is for Minecraft 26.2 only.
+All files are in the **[v0.2.0 release (GitHub Releases)](https://github.com/ikikodstudio/EkrandaBuyuler/releases/tag/v0.2.0)**.
+Your game version is shown in the launcher; download the file of the matching row. Each file only starts on the
+versions in its row (with the wrong file, Fabric tells you so while the game starts).
 
 | Minecraft | File | Fabric Loader (minimum) |
 |---|---|---|
-| 26.2 | [`ekrandabuyuler-0.1.0+mc26.2.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.1.0/ekrandabuyuler-0.1.0+mc26.2.jar) | 0.18.4 |
+| 26.4 | [`ekrandabuyuler-0.2.0+mc26.4.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc26.4.jar) | 0.20.0 |
+| 26.3 | [`ekrandabuyuler-0.2.0+mc26.3.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc26.3.jar) | 0.19.3 |
+| 26.2 | [`ekrandabuyuler-0.2.0+mc26.2.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc26.2.jar) | 0.18.4 |
+| 26.1 – 26.1.2 | [`ekrandabuyuler-0.2.0+mc26.1-26.1.2.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc26.1-26.1.2.jar) | 0.18.4 |
+| 1.21.11 | [`ekrandabuyuler-0.2.0+mc1.21.11.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc1.21.11.jar) | 0.17.3 |
+| 1.21.9 – 1.21.10 | [`ekrandabuyuler-0.2.0+mc1.21.9-1.21.10.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc1.21.9-1.21.10.jar) | 0.17.0 |
+| 1.21.6 – 1.21.8 | [`ekrandabuyuler-0.2.0+mc1.21.6-1.21.8.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc1.21.6-1.21.8.jar) | 0.16.13 |
+| 1.21.5 | [`ekrandabuyuler-0.2.0+mc1.21.5.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc1.21.5.jar) | 0.16.10 |
+| 1.21.2 – 1.21.4 | [`ekrandabuyuler-0.2.0+mc1.21.2-1.21.4.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc1.21.2-1.21.4.jar) | 0.16.8 |
+| 1.21 – 1.21.1 | [`ekrandabuyuler-0.2.0+mc1.21-1.21.1.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc1.21-1.21.1.jar) | 0.15.11 |
 
-**Fabric API** (26.2 version) is required too.
+**Fabric API** (the version for your game) is required too.
 
 To verify the download, put the release's `SHA256SUMS.txt` in the same folder and run
 (on Windows: compare the output of `certutil -hashfile <file> SHA256` with the line in the file):
@@ -79,13 +91,13 @@ sha256sum -c --ignore-missing SHA256SUMS.txt
 ## Installation
 
 **With the Fabric installer (official Minecraft launcher):**
-1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 26.2.
-2. Put the 26.2 file of [Fabric API](https://modrinth.com/mod/fabric-api) into the `mods` folder.
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for your game version.
+2. Put the matching file of [Fabric API](https://modrinth.com/mod/fabric-api) into the `mods` folder.
 3. Put the downloaded `ekrandabuyuler-…jar` into the `mods` folder.
 4. Start the game with the Fabric profile.
 
 **With the Modrinth App:**
-1. Create (or open) an instance with Minecraft 26.2 and the Fabric loader.
+1. Create (or open) an instance with your game version and the Fabric loader.
 2. Add Fabric API to the instance from the Modrinth App's content search.
 3. In the instance's Content section, choose **Add from file** from the menu next to **Add content** and pick the
    downloaded jar.
@@ -97,15 +109,18 @@ it sends nothing to the server.
 ## For developers
 
 ```sh
-./build.sh                   # jar → dist/ (+ SHA256SUMS.txt)
+./build.sh                   # 26.2 jar → dist/ (+ SHA256SUMS.txt); ./build.sh all → all versions
 ./test.sh                    # language file and personal path checks + unit tests + build
 ./test.sh client             # development client (run/ folder)
 ./test.sh gametest           # automated client test; screenshots in build/ekran-goruntuleri/
 ./test.sh gametest-modmenu   # same test with Mod Menu loaded
 ./test.sh gametest-birlikte  # together with Ekranda Envanter (jar: ../EkrandaEnvanter/dist/ or EKRANDA_ENVANTER_JAR)
+./test.sh gametest-max 1.21-fabric  # a group's jar on the group's highest version (e.g. 1.21.1)
+./test.sh tum-surumler       # all tests on all versions + summary table (takes long)
 ```
 
-Requires Java 25. Multi-version setup: [Stonecutter](https://stonecutter.kikugie.dev/).
+Commands take a node name (e.g. `./test.sh gametest 1.21.5-fabric`); 26.2 if omitted. Requires Java 25 (26.x) and
+Java 21 (1.21.x). Multi-version setup: [Stonecutter](https://stonecutter.kikugie.dev/).
 Detailed plan (Turkish): [PLAN.md](PLAN.md) · Changes: [CHANGELOG.md](CHANGELOG.md)
 
 ## License

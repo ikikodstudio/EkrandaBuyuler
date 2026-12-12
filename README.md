@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-Minecraft Java Edition 26.2 için istemci tarafı bir Fabric modu. Elindeki eşyayı değiştirdiğinde oyun, kısayol
+Minecraft Java Edition 1.21 – 26.4 için istemci tarafı bir Fabric modu. Elindeki eşyayı değiştirdiğinde oyun, kısayol
 çubuğunun üstünde eşyanın adını kısa bir süre gösterir; bu mod o adın hemen altına eşyanın **büyülerini** listeler.
 Liste adla birlikte çıkar ve adla birlikte solup kaybolur. Büyüsüz eşyada ya da mod kapalıyken ekran oyunun kendi
 görüntüsüyle aynıdır.
@@ -19,6 +19,8 @@ görüntüsüyle aynıdır.
   En az bir büyü her zaman görünür; yalnızca "+K daha"dan oluşan bir liste olmaz.
 - Ekran küçükse liste nişangâhın altında durur; kalp, zırh ve nefes sıralarının üstüne biner gibi olursa onların
   üstüne kalkar. Canlıya bakarken çıkan büyük saldırı göstergesinin de altında kalır.
+- Eylem çubuğunda bir yazı varken (ör. ata binince çıkan "İnmek için Sol Shift tuşuna basın") liste yazının üstüne
+  kalkar; yazı kaybolunca yerine döner.
 - Eşyanın ipucunda büyüler gizlenmişse (ör. haritalardaki ödül eşyaları) liste gösterilmez.
 
 ![Büyülü kitap](docs/ekran-goruntuleri/buyulu-kitap.png)
@@ -53,16 +55,26 @@ serbesttir; panel yerleşim düzenleyiciyle başka yere taşınmışsa liste yen
 
 ![Ekranda Envanter ile birlikte](docs/ekran-goruntuleri/ekranda-envanter-ile.png)
 
-## İndirme
+## İndirme: Hangi Minecraft sürümüne hangi dosya?
 
-Dosya **[v0.1.0 sürümünün (GitHub Releases)](https://github.com/ikikodstudio/EkrandaBuyuler/releases/tag/v0.1.0)**
-altında. Bu sürüm yalnızca Minecraft 26.2 içindir.
+Bütün dosyalar **[v0.2.0 sürümünün (GitHub Releases)](https://github.com/ikikodstudio/EkrandaBuyuler/releases/tag/v0.2.0)** altında.
+Oyununun sürümünü başlatıcıda görürsün; tablodan ona denk gelen dosyayı indir. Her dosya yalnızca kendi satırındaki
+sürümlerde açılır (yanlış dosyayı koyarsan Fabric oyun açılırken bunu söyler).
 
 | Minecraft | Dosya | Fabric Loader (en az) |
 |---|---|---|
-| 26.2 | [`ekrandabuyuler-0.1.0+mc26.2.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.1.0/ekrandabuyuler-0.1.0+mc26.2.jar) | 0.18.4 |
+| 26.4 | [`ekrandabuyuler-0.2.0+mc26.4.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc26.4.jar) | 0.20.0 |
+| 26.3 | [`ekrandabuyuler-0.2.0+mc26.3.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc26.3.jar) | 0.19.3 |
+| 26.2 | [`ekrandabuyuler-0.2.0+mc26.2.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc26.2.jar) | 0.18.4 |
+| 26.1 – 26.1.2 | [`ekrandabuyuler-0.2.0+mc26.1-26.1.2.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc26.1-26.1.2.jar) | 0.18.4 |
+| 1.21.11 | [`ekrandabuyuler-0.2.0+mc1.21.11.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc1.21.11.jar) | 0.17.3 |
+| 1.21.9 – 1.21.10 | [`ekrandabuyuler-0.2.0+mc1.21.9-1.21.10.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc1.21.9-1.21.10.jar) | 0.17.0 |
+| 1.21.6 – 1.21.8 | [`ekrandabuyuler-0.2.0+mc1.21.6-1.21.8.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc1.21.6-1.21.8.jar) | 0.16.13 |
+| 1.21.5 | [`ekrandabuyuler-0.2.0+mc1.21.5.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc1.21.5.jar) | 0.16.10 |
+| 1.21.2 – 1.21.4 | [`ekrandabuyuler-0.2.0+mc1.21.2-1.21.4.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc1.21.2-1.21.4.jar) | 0.16.8 |
+| 1.21 – 1.21.1 | [`ekrandabuyuler-0.2.0+mc1.21-1.21.1.jar`](https://github.com/ikikodstudio/EkrandaBuyuler/releases/download/v0.2.0/ekrandabuyuler-0.2.0+mc1.21-1.21.1.jar) | 0.15.11 |
 
-**Fabric API** de gerekir (26.2 sürümü).
+Her sürümde **Fabric API** de gerekir (oyun sürümüne uygun olanı).
 
 İndirdiğin dosyayı doğrulamak istersen release'teki `SHA256SUMS.txt` dosyasını aynı klasöre indir ve şunu çalıştır
 (Windows'ta: `certutil -hashfile <dosya> SHA256` çıktısını dosyadaki satırla karşılaştır):
@@ -74,13 +86,13 @@ sha256sum -c --ignore-missing SHA256SUMS.txt
 ## Kurulum
 
 **Fabric başlatıcısıyla (resmî Minecraft başlatıcısı):**
-1. [Fabric Loader](https://fabricmc.net/use/installer/)'ı Minecraft 26.2 için kur.
-2. [Fabric API](https://modrinth.com/mod/fabric-api)'nin 26.2 dosyasını `mods` klasörüne koy.
-3. İndirdiğin `ekrandabuyuler-…jar` dosyasını `mods` klasörüne koy.
+1. [Fabric Loader](https://fabricmc.net/use/installer/)'ı oyun sürümün için kur.
+2. [Fabric API](https://modrinth.com/mod/fabric-api)'nin oyun sürümüne uygun dosyasını `mods` klasörüne koy.
+3. Tablodan indirdiğin `ekrandabuyuler-…jar` dosyasını `mods` klasörüne koy.
 4. Oyunu Fabric profiliyle başlat.
 
 **Modrinth App ile:**
-1. Minecraft 26.2 ve Fabric yükleyicili bir profil (instance) oluştur ya da var olanı aç.
+1. Oyun sürümün ve Fabric yükleyicili bir profil (instance) oluştur ya da var olanı aç.
 2. Fabric API'yi Modrinth App'in içerik aramasından bu profile ekle.
 3. Profilin içerik (Content) bölümünde **Add content** düğmesinin yanındaki menüden **Add from file** (dosyadan ekle)
    seç ve indirdiğin jar'ı göster.
@@ -92,15 +104,18 @@ sunucuya hiçbir şey göndermez.
 ## Geliştiriciler için
 
 ```sh
-./build.sh                   # jar → dist/ (+ SHA256SUMS.txt)
+./build.sh                   # 26.2 jar'ı → dist/ (+ SHA256SUMS.txt); ./build.sh all → bütün sürümler
 ./test.sh                    # dil dosyası ve kişisel yol denetimleri + birim testleri + derleme
 ./test.sh client             # geliştirme istemcisi (run/ klasörü)
 ./test.sh gametest           # otomatik istemci testi; ekran görüntüleri build/ekran-goruntuleri/
 ./test.sh gametest-modmenu   # aynı test, Mod Menu yüklüyken
 ./test.sh gametest-birlikte  # Ekranda Envanter ile birlikte (jar: ../EkrandaEnvanter/dist/ ya da EKRANDA_ENVANTER_JAR)
+./test.sh gametest-max 1.21-fabric  # bir grubun jar'ı o grubun en yüksek sürümünde (ör. 1.21.1)
+./test.sh tum-surumler       # bütün sürümlerde bütün testler + özet tablosu (uzun sürer)
 ```
 
-Java 25 gerekir. Çoklu sürüm altyapısı: [Stonecutter](https://stonecutter.kikugie.dev/).
+Komutlara düğüm adı verilebilir (ör. `./test.sh gametest 1.21.5-fabric`); verilmezse 26.2. Java 25 (26.x) ve
+Java 21 (1.21.x) gerekir. Çoklu sürüm altyapısı: [Stonecutter](https://stonecutter.kikugie.dev/).
 Ayrıntılı plan: [PLAN.md](PLAN.md) · Değişiklikler: [CHANGELOG.md](CHANGELOG.md)
 
 ## Lisans
