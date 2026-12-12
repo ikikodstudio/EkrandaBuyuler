@@ -13,6 +13,7 @@
     "issues": "https://github.com/ikikodstudio/EkrandaBuyuler/issues"
   },
   "environment": "client",
+  "mixins": ["ekrandabuyuler.mixins.json"],
   "entrypoints": {
     "client": [
       "com.ikikodstudio.ekrandabuyuler.fabric.EkrandaBuyulerFabric"

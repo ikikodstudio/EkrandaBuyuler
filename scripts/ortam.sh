@@ -20,5 +20,5 @@ fi
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
 
-# Varsayılan düğüm (v0.1). v0.2'de "all" ile tüm düğümler derlenir.
+# Varsayılan düğüm (vcsVersion). ./build.sh all tüm düğümleri derler.
 VARSAYILAN_DUGUM="26.2-fabric"

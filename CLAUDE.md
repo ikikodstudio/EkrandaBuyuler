@@ -11,6 +11,7 @@ yapısı, betikleri ve kodu kopyalanabilir.
   geri alınamaz sayılır. Kişisel bilgi, mutlak yol, token/anahtar, başka modun dosyası (`yan-modlar/`) ya da oyun
   dokusu asla commit'e girmez (kural 3 ve 8; `./test.sh` denetler). Geçmiş yeniden yazılmaz (force push yok).
   Release, etiket ve jar paylaşımı yine onayla.
+- **v0.2 çalışması `v0.2` dalında** yapılır ve o dala push edilir; `main`'e birleştirme release onayıyla birlikte.
 - Kullanıcıyla Türkçe konuş. **Raporlar (ara rapor, iş sonu raporu, tablolar dahil) her zaman Türkçe yazılır.**
 
 ## Kesin kurallar
@@ -32,14 +33,17 @@ yapısı, betikleri ve kodu kopyalanabilir.
 7. Plan dışı büyük değişikliği ve yeni ayarı önce sor. Aşamalar PLAN.md §7'de.
 8. **Depo dosyalarına mutlak yol ya da kişisel bilgi yazma** (kullanıcı klasörü yolu, kullanıcı adı, gerçek ad, e-posta,
    token/anahtar). Depo köküne göreli yol (`dist/…`, `../EkrandaEnvanter`) ya da `~/…` kullan. `./test.sh` denetler.
-9. **Mixin en az:** v0.1'de hiç mixin yok (Fabric `HudElementRegistry.replaceElement` + kendi zamanlayıcımız).
-   Gerekirse yalnızca `compat/mixin/` içinde, küçük (tercihen salt okunur `@Accessor`) ve yanına neden yorumu.
+9. **Mixin en az:** 1.21.6+'da mixin yok (Fabric `HudElementRegistry.replaceElement` + kendi zamanlayıcımız).
+   1.21–1.21.5'te eşya adı HUD parçası Fabric'te olmadığı için tek küçük mixin (`compat/mixin/`, `@WrapOperation`;
+   `build.gradle.kts` → `mixinClasses`, yalnızca 1.21.6 öncesi jar'larda listelenir). Başka mixin gerekirse yalnızca
+   `compat/mixin/` içinde, küçük (tercihen salt okunur `@Accessor`) ve yanına neden yorumu.
 10. Modrinth'e yüklenmiyor; dağıtım GitHub Releases. README'deki dürüst not kalır:
     "Claude Code yardımıyla yapıldı; fikir, tasarım ve testler bana ait."
 
 ## Çoklu sürüm (Stonecutter)
-- Düğümler `<mc>-fabric` (`26.2-fabric`); v0.1'de yalnızca `26.2-fabric` etkin. Sürüm bilgileri tek dosyada:
-  `stonecutter.properties.toml`.
+- Düğümler `<mc>-fabric`; v0.2'de 11 düğüm (1.21 → 26.4, PLAN.md §11.1). Sürüm bilgileri (Fabric API, loader alt
+  sınırı, Mod Menu, en yüksek sürüm testi, Ekranda Envanter jar başlığı) tek dosyada: `stonecutter.properties.toml`.
+  Fabric Loader alt sınırları Ekranda Envanter'in gruplarındakiyle aynı kalır.
 - Kaynak kodda Mojang adları. Sürüm koşulları (`//? if >=…`) **yalnızca `compat/` ve `fabric/`** içinde;
   `core/`, `config/`, `hud/`, `input/`, `screen/` koşulsuz. Her koşullu bloğa kısa neden yorumu.
 - Ham OpenGL yok (26.2+ Vulkan). Sabit GLFW tuş kodu yok; `InputConstants` kullan (26.3+ SDL).
@@ -54,18 +58,23 @@ yapısı, betikleri ve kodu kopyalanabilir.
   (ekran izni gerekmez). Görsel değişiklikten sonra çalıştır ve görüntülere bak.
 - `./test.sh gametest-modmenu` → aynı oyun testleri Mod Menu yüklüyken (görüntüler `build/ekran-goruntuleri/<düğüm>-modmenu/`)
 - Yeni oyun testi sınıfı → `build.gradle.kts` içindeki `processGametestResources` listesine de ekle.
-- `./test.sh gametest-birlikte` → Ekranda Envanter'in jar'ı ile birlikte (git'e girmeyen `yan-modlar/` üzerinden;
-  jar `EKRANDA_ENVANTER_JAR` ya da `${EKRANDA_ENVANTER_DIR:-../EkrandaEnvanter}/dist/`; görüntüler
-  `build/ekran-goruntuleri/<düğüm>-birlikte/`)
+- `./test.sh gametest-birlikte [düğüm]` → Ekranda Envanter'in o sürüm jar'ı ile birlikte (git'e girmeyen `yan-modlar/`
+  üzerinden; jar `EKRANDA_ENVANTER_JAR` ya da `${EKRANDA_ENVANTER_DIR:-../EkrandaEnvanter}/dist/` içindeki
+  `+mc<test.ee_title>` jar'ı; görüntüler `build/ekran-goruntuleri/<düğüm>-birlikte/`)
+- `./test.sh gametest-max <düğüm> [birlikte|modmenu]` → grubun dağıtılacak jar'ı grubun en yüksek sürümünde
+- `./test.sh tum-surumler` → bütün düğümlerde bütün testler + özet (`build/tum-surumler/ozet.md`). **Yalnızca sonda**
+  (gerekirse bir kez ortada); geliştirirken yalnızca üzerinde çalışılan düğümün testleri.
+- Her oyun testinde `test.sh` ön plandaki uygulamayı `lsappinfo` ile izler; test penceresi öne gelirse bildirir.
 - `./test.sh gametest-referans` → referans modlarla (yan-modlar/referans/) a–e senaryoları, bizim liste kapalı;
   karşılaştırma: `python3 -I scripts/karsilastir.py <referans klasörü> <birlikte klasörü> <çıktı.png> "<başlık>" "<başlık>"`
 - Oyun testi penceresi öne gelip odak almaz (yalnızca testte: `gametest/WindowFocusSetup` ön başlatma +
-  `gametest/mixin/WindowFocusMixin`; jar'a girmez).
+  `gametest/mixin/WindowFocusMixin`; 26.3+ SDL'de karşılığı; jar'a girmez).
 - **`runDirectory = run/` yalnızca `client` çalıştırma ayarına verilir** (oyun testi kendi klasörünü her seferinde siler).
 
 ## Araç sürümleri
 Gradle 9.9.3 · Loom 1.19.7 · Stonecutter 0.10.1 + loom-back-compat 0.4.3 · Fabric Loader 0.20.1 ·
-Fabric API 0.161.1+26.2 · Java 25 · Mod Menu 20.0.5 (yalnızca `modCompileOnly`, `suggests`)
+Fabric API ve Mod Menu düğüme göre (`stonecutter.properties.toml`) · Java 25 (26.x) / 21 (1.21.x, Gradle
+`~/.gradle/jdks`) · Mod Menu yalnızca `modCompileOnly`, `suggests`
 
 ## Tasarım ilkeleri
 - Sade: az ayar, iyi varsayılanlar. Vanilya davranışını bozma: mod kapalıyken ya da büyüsüz eşyada görüntü vanilyayla aynı.

@@ -3,9 +3,29 @@ plugins {
     id("dev.kikugie.loom-back-compat")
 }
 
-// Jar adındaki sürüm aralığı (ör. 0.1.0+mc26.2); fabric.mod.json'daki aralık "mod.mc_compat"
-version = "${sc.properties["mod.version"]}+mc${sc.properties["mod.mc_title"]}"
+// "<düğüm>-max": grubun EN YÜKSEK Minecraft sürümünde deneme düğümü (yalnızca ./test.sh gametest-max sırasında
+// settings.gradle.kts'e eklenir). Kendi kodunu derlemez; grubun en düşük sürüme karşı derlenmiş jar'ını yükler.
+// Böylece oyuncunun indireceği jar'ın kendisi en yüksek sürümde denenmiş olur (Ekranda Envanter'den).
+val maxOf: String? = project.name.removeSuffix("-max").takeIf { it != project.name }
+
+// Jar adındaki sürüm aralığı (ör. 0.2.0+mc1.21-1.21.1); fabric.mod.json'daki aralık "mod.mc_compat"
+// (-max düğümünün stonecutter.properties.toml'da kendi bölümü yok; düğüme özel anahtarlar asıl düğümden okunur)
+fun nodeProp(key: String): String = if (maxOf == null) sc.properties[key].toString() else "-"
+version = "${sc.properties["mod.version"]}+mc${nodeProp("mod.mc_title")}"
 base.archivesName = sc.properties["mod.id"]
+
+if (maxOf != null) {
+    // Ana kod derlenmez ve kaynak dosyası paketlenmez: mod, asıl düğümün jar'ından gelir
+    tasks.named("compileJava") { enabled = false }
+    tasks.named("processResources") { enabled = false }
+}
+
+// Mod Menu sürümü: -max düğümünde asıl düğümünkü (test.sh -Pekranda.maxModMenu ile verir)
+val modMenuVersion: String = if (maxOf == null) nodeProp("deps.modmenu")
+    else providers.gradleProperty("ekranda.maxModMenu").get()
+
+// 1.21–1.21.5'te listelenen mixin'ler (compat/mixin/; dosyalar diğer sürümlerde tümüyle yorum satırı)
+val mixinClasses = listOf<String>()
 
 // Sürüme özel derleme farkları (yalnızca bu dosyada ve compat/ + fabric/ paketlerinde)
 val requiredJava: JavaVersion = when {
@@ -25,11 +45,22 @@ dependencies {
 
     modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
     // Tam Fabric API: fabric.mod.json "fabric-api" kimliğine bağlı ve oyuncuda da tam paket bulunur.
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
+    // -max düğümünde o sürümün kendi Fabric API'si (test.sh -Pekranda.maxFabricApi ile verir)
+    val fabricApi = if (maxOf != null) providers.gradleProperty("ekranda.maxFabricApi").get()
+                    else nodeProp("deps.fabric_api")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:$fabricApi")
+    if (maxOf != null) {
+        // Grubun dağıtılacak jar'ı (önce test.sh derler). 1.21.x'te Loom onu Mojang adlarına çevirir;
+        // oyuncunun oyununda Fabric Loader'ın yaptığı da budur.
+        val modJar = rootProject.file("versions/$maxOf/build/libs").listFiles()
+            ?.singleOrNull { it.name.endsWith(".jar") && !it.name.endsWith("-sources.jar") }
+            ?: error("versions/$maxOf/build/libs içinde tek bir mod jar'ı bekleniyordu; önce :$maxOf:build çalıştır")
+        modImplementation(files(modJar))
+    }
 
     // Mod Menu zorunlu değil (fabric.mod.json "suggests"); jar'a girmez. Geliştirme istemcisinde/oyun testinde
     // yalnızca -Pekranda.modmenu=true ile yüklenir (./test.sh gametest-modmenu)
-    val modMenu = "com.terraformersmc:modmenu:${sc.properties["deps.modmenu"]}"
+    val modMenu = "com.terraformersmc:modmenu:$modMenuVersion"
     modCompileOnly(modMenu)
     if (providers.gradleProperty("ekranda.modmenu").orNull == "true") modLocalRuntime(modMenu)
 
@@ -62,7 +93,7 @@ fabricApi {
 // Oyun testi Mod Menu girişini dener (gametest/ModMenuCheck, yalnızca Mod Menu yüklüyken çalışır).
 // "gametest" kaynak kümesi yukarıdaki configureTests ile oluştuğu için bu satır onun arkasında.
 dependencies {
-    "gametestCompileOnly"("com.terraformersmc:modmenu:${sc.properties["deps.modmenu"]}")
+    "gametestCompileOnly"("com.terraformersmc:modmenu:$modMenuVersion")
 }
 
 loom {
@@ -101,12 +132,15 @@ tasks {
             "id" to sc.properties["mod.id"],
             "name" to sc.properties["mod.name"],
             "version" to sc.properties["mod.version"],
-            "minecraft" to sc.properties["mod.mc_compat"],
-            "loader" to sc.properties["deps.fabric_loader_min"],
+            "minecraft" to nodeProp("mod.mc_compat"),
+            "loader" to nodeProp("deps.fabric_loader_min"),
             "java" to requiredJava.majorVersion,
+            // Mixin yalnızca 1.21–1.21.5'te (compat/mixin/: eşya adı HUD parçası Fabric'te 1.21.6'da geldi);
+            // diğer sürümlerde liste boş
+            "mixins" to if (sc.current.parsed < "1.21.6") mixinClasses.joinToString(", ") { "\"$it\"" } else "",
         )
         inputs.properties(props)
-        filesMatching("fabric.mod.json") { expand(props) }
+        filesMatching(listOf("fabric.mod.json", "ekrandabuyuler.mixins.json")) { expand(props) }
     }
 
     named<ProcessResources>("processGametestResources") {

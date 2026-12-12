@@ -18,9 +18,24 @@ plugins {
 
 stonecutter {
     create(rootProject) {
-        // Düğüm adı = "<mc>-<yükleyici>". v0.1'de yalnızca 26.2; v0.2'de diğer gruplar eklenecek (PLAN.md §3, §7).
+        // Düğüm adı = "<mc>-<yükleyici>"; her düğüm grubun EN DÜŞÜK sürümüne karşı derlenir (PLAN.md §11.1)
+        version("26.4-fabric", "26.4")
+        version("26.3-fabric", "26.3")
         version("26.2-fabric", "26.2")
+        version("26.1-fabric", "26.1")
+        version("1.21.11-fabric", "1.21.11")
+        version("1.21.9-fabric", "1.21.9")
+        version("1.21.6-fabric", "1.21.6")
+        version("1.21.5-fabric", "1.21.5")
+        version("1.21.4-fabric", "1.21.4")
+        version("1.21.2-fabric", "1.21.2")
+        version("1.21-fabric", "1.21")
         vcsVersion = "26.2-fabric"
+
+        // Yalnızca ./test.sh gametest-max sırasında: grubun en yüksek sürümünde deneme düğümü (build.gradle.kts'e bak)
+        val maxOf = providers.gradleProperty("ekranda.maxOf").orNull
+        val maxMc = providers.gradleProperty("ekranda.maxMc").orNull
+        if (maxOf != null && maxMc != null) version("$maxOf-max", maxMc)
     }
 }
 
