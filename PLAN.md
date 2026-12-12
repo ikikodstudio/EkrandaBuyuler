@@ -796,3 +796,10 @@ pencere odağı izleyicisi), CLAUDE.md. Etkin Stonecutter sürümü hep 26.2 kal
   `modGametestCompileOnly` (karartılmış jar Mojang adlarına çevrilir).
 - Sonuç: `check` ✔; `gametest` ✔ (sayaç 331/0, 22 görüntü, 18 eylem çubuğu); `gametest-max` (1.21.11) ✔;
   `gametest-birlikte` ✔ (EE `0.2.0+mc1.21.11`); `max+birlikte` ✔; `gametest-modmenu` ✔ (17.0.1); pencere öne gelmedi.
+
+**1.21.9 ✅ ve 1.21.6 ✅ (2026-12-12):** ana kodda ek değişiklik gerekmedi (1.21.11 aşamasındaki dallar yetti).
+- Oyun testi: `TestCompat.KEY_CMD` (<1.21.9 `KEY_LWIN`), `cmdIsNarratorModifier` (<1.21.9 `Minecraft.ON_OSX`),
+  `centerEntry` (tuş listesi satırı: ≥1.21.9 `getY`, 1.21.4+ `getRowTop`, öncesinde korumalı → yansıtma).
+- Sonuç (ikisinde de): `check` ✔; `gametest` ✔ (sayaç 331/0, 22 görüntü); `gametest-max` ✔ (1.21.10 / 1.21.8);
+  `gametest-birlikte` ✔ ve `max+birlikte` ✔ (EE `0.2.0+mc1.21.10` / `0.2.0+mc1.21.8`); `gametest-modmenu` ✔
+  (16.0.1 / 15.0.2); pencere öne gelmedi.

@@ -69,8 +69,7 @@ public final class SettingsScreenTest implements FabricClientGameTest {
             context.waitTicks(2);
             boolean opened = context.computeOnClient(mc -> McCompat.screen(mc) instanceof SettingsScreen);
             // Cmd yalnızca macOS'ta anlatıcı kısayolu; başka sistemde Cmd(Win)+B ekranı açabilir
-            boolean expectBlocked = !macCmd || context.computeOnClient(mc ->
-                    net.minecraft.client.input.InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY);
+            boolean expectBlocked = !macCmd || TestCompat.cmdIsNarratorModifier();
             if (expectBlocked) check(!opened, (macCmd ? "Cmd" : "Ctrl") + "+B ayar ekranını açmamalı");
             if (opened) {
                 context.runOnClient(mc -> McCompat.setScreen(mc, null));
@@ -161,7 +160,7 @@ public final class SettingsScreenTest implements FabricClientGameTest {
             for (KeyBindsList.Entry e : list.children()) {
                 if (e instanceof KeyBindsList.KeyEntry k && keyOf(k) == ModKeys.openSettings()) {
                     // Başlık da görünsün: satırı listenin ortasına getir
-                    list.setScrollAmount(list.scrollAmount() + k.getY() - list.getY() - list.getHeight() / 2.0);
+                    TestCompat.centerEntry(list, k);
                     return true;
                 }
             }

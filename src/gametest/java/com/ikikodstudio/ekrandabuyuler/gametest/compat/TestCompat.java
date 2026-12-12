@@ -22,12 +22,46 @@ public final class TestCompat {
 
     // ---- Tuşlar -------------------------------------------------------------------------------------------------
 
-    /** macOS'ta anlatıcı kısayolunun değiştiricisi (Cmd). 26.3: SDL adı KEY_LGUI (önceden KEY_LSUPER). */
+    /** macOS'ta anlatıcı kısayolunun değiştiricisi (Cmd). 26.3: SDL adı KEY_LGUI; 1.21.9: KEY_LSUPER (önceden KEY_LWIN). */
     //? if >=26.3 {
     /*public static final int KEY_CMD = InputConstants.KEY_LGUI;
-    *///?} else {
+    *///?} else if >=1.21.9 {
     public static final int KEY_CMD = InputConstants.KEY_LSUPER;
-    //?}
+    //?} else {
+    /*public static final int KEY_CMD = InputConstants.KEY_LWIN;
+    *///?}
+
+    /** Cmd bu sistemde anlatıcı kısayolunun değiştiricisi mi (macOS). 1.21.9: InputQuirks (önceden ON_OSX). */
+    public static boolean cmdIsNarratorModifier() {
+        //? if >=1.21.9 {
+        return net.minecraft.client.input.InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY;
+        //?} else {
+        /*return Minecraft.ON_OSX;
+        *///?}
+    }
+
+    /** Kontroller listesinde satırı listenin ortasına kaydırır. */
+    public static void centerEntry(net.minecraft.client.gui.screens.options.controls.KeyBindsList list,
+            net.minecraft.client.gui.screens.options.controls.KeyBindsList.Entry entry) {
+        // 1.21.9: satırlar kendi konumunu bilir (getY); 1.21.4: getRowTop açık, scrollAmount (önceden korumalı,
+        // getScrollAmount)
+        //? if >=1.21.9 {
+        list.setScrollAmount(list.scrollAmount() + entry.getY() - list.getY() - list.getHeight() / 2.0);
+        //?} else if >=1.21.4 {
+        /*int top = list.getRowTop(list.children().indexOf(entry));
+        list.setScrollAmount(list.scrollAmount() + top - list.getY() - list.getHeight() / 2.0);
+        *///?} else {
+        /*try {
+            java.lang.reflect.Method rowTop = net.minecraft.client.gui.components.AbstractSelectionList.class
+                    .getDeclaredMethod("getRowTop", int.class);
+            rowTop.setAccessible(true);
+            int top = (int) rowTop.invoke(list, list.children().indexOf(entry));
+            list.setScrollAmount(list.getScrollAmount() + top - list.getY() - list.getHeight() / 2.0);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("satır konumu okunamadı", e);
+        }
+        *///?}
+    }
 
     // ---- Test penceresi öne gelmesin -----------------------------------------------------------------------------
 
