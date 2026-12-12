@@ -2,17 +2,25 @@ package com.ikikodstudio.ekrandabuyuler.gametest;
 
 import static com.ikikodstudio.ekrandabuyuler.gametest.TestSupport.check;
 import static com.ikikodstudio.ekrandabuyuler.gametest.TestSupport.hotbar;
+import static com.ikikodstudio.ekrandabuyuler.gametest.TestSupport.lastLayout;
+import static com.ikikodstudio.ekrandabuyuler.gametest.TestSupport.lines;
 import static com.ikikodstudio.ekrandabuyuler.gametest.TestSupport.screenshot;
+import static com.ikikodstudio.ekrandabuyuler.gametest.TestSupport.select;
+import static com.ikikodstudio.ekrandabuyuler.gametest.TestSupport.setWindow;
+import static com.ikikodstudio.ekrandabuyuler.gametest.TestSupport.texts;
 
 import com.ikikodstudio.ekrandabuyuler.EkrandaBuyuler;
+import com.ikikodstudio.ekrandabuyuler.compat.HudState;
 import com.ikikodstudio.ekrandabuyuler.core.ColorRule;
 import com.ikikodstudio.ekrandabuyuler.core.HighlightTimer;
+import com.ikikodstudio.ekrandabuyuler.core.StatusBars;
 import com.ikikodstudio.ekrandabuyuler.hud.EnchantmentHud;
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * 3. adım: büyü listesinin ekran görüntüleri ve satır denetimleri.
@@ -20,14 +28,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
  * sınırı yüzünden en fazla 4 satır sığar; onun için ayrı kare (03b).
  * Kısayol: 1 = 3 büyülü kılıç, 2 = 7 büyülü kılıç, 3 = büyülü kitap, 4 = gizli büyüler, 5 = tüm ipucu gizli,
  * 6 = büyüsüz kazma, 9 = boş.
+ * 5. adım: kalabalık durum çubukları (08) ve büyük saldırı göstergesi (16). Ekranda Envanter yüklüyken atlanır
+ * (tavan farklı; o durumu BirlikteTest denetler).
  */
 public final class HudScreenshotTest implements FabricClientGameTest {
-    private static final int[] KEYS = {InputConstants.KEY_1, InputConstants.KEY_2, InputConstants.KEY_3,
-            InputConstants.KEY_4, InputConstants.KEY_5, InputConstants.KEY_6, InputConstants.KEY_7,
-            InputConstants.KEY_8, InputConstants.KEY_9};
-
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (FabricLoader.getInstance().isModLoaded("ekrandaenvanter")) return;
         TestSupport.switchLanguage(context, "tr_tr");
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             TestSupport.setupWorld(context, world);
@@ -113,16 +120,46 @@ public final class HudScreenshotTest implements FabricClientGameTest {
                 screenshot(context, "07-gui-olcegi-" + scale);
             }
 
-            // 8. Kalabalık durum çubukları: tam elmas zırh, su altında (kabarcıklar), emilimle 2 sıra sarı kalp
+            // 16. Canlıya bakarken tam şarjda büyük (16×16) saldırı göstergesi: blok onun altında kalır
             setWindow(context, 1920, 1080, 0);
+            bigAttackIndicator(context, world);
+
+            // 8. Kalabalık durum çubukları: tam elmas zırh, su altında (kabarcıklar), emilimle 2 sıra sarı kalp
             crowdedStatusBars(context, world);
-            screenshot(context, "08-zirh-kabarcik-sari-kalp");
 
             setWindow(context, 854, 480, 0);
         }
     }
 
-    /** Zırh + su altı + emilim (seviye 10 → 20 sarı kalp = 2 sıra; can 10 kalp ile toplam 3 sıra). */
+    /** Nişangâhın önüne yapay zekâsız bir köylü; kılıç tam şarj olunca büyük gösterge çizilir. */
+    private static void bigAttackIndicator(ClientGameTestContext context, TestSingleplayerContext world) {
+        var server = world.getServer();
+        server.runCommand("tp @a ~ ~ ~ 0 0");
+        server.runCommand("execute at @a run summon minecraft:villager ~ ~ ~2.5 {NoAI:1b,Silent:1b,Invulnerable:1b}");
+        context.waitFor(mc -> mc.crosshairPickEntity instanceof LivingEntity);
+        // Eşya değişince saldırı gücü sıfırlanır; kılıç ~13 tikte dolar (ad zamanlayıcısı 40'tan ~27'ye iner)
+        select(context, 1);
+        context.waitFor(mc -> HudState.fullAttackIndicator(mc));
+        int timer = context.computeOnClient(mc -> EnchantmentHud.INSTANCE.timerTicks());
+        check(timer > 10, "görüntüde liste tam görünür olmalı (zamanlayıcı " + timer + ")");
+        List<EnchantmentHud.Line> lines = lines(context);
+        // 480×270: tavan 135 + 27 = 162, ad 211 → 4 satır (lanet + 2 büyü + "+4 daha")
+        check(lines.size() == 4 && lines.get(3).text().getString().equals("+4 daha"),
+                "büyük göstergede 4 satır olmalı: " + texts(lines));
+        screenshot(context, "16-saldiri-buyuk");
+        EnchantmentHud.Layout layout = lastLayout(context);
+        int indicatorBottom = context.computeOnClient(mc -> mc.getWindow().getGuiScaledHeight() / 2 + 25);
+        check(layout.lines().size() == 4, "çizilen karede 4 satır olmalı: " + texts(layout.lines()));
+        check(layout.top() >= indicatorBottom,
+                "blok (üst " + layout.top() + ") göstergenin altında (" + indicatorBottom + ") kalmalı");
+        server.runCommand("kill @e[type=minecraft:villager]");
+        context.waitTicks(2);
+    }
+
+    /**
+     * Zırh + su altı + emilim (seviye 10 → 20 sarı kalp = 2 sıra; can 10 kalp ile toplam 3 sıra). Blok zırh
+     * sırasının üstüne kalkar: 480×270'te zırh h−67, taban h−77 = 193, tavan 150 → 4 satır.
+     */
     private static void crowdedStatusBars(ClientGameTestContext context, TestSingleplayerContext world) {
         var server = world.getServer();
         server.runCommand("item replace entity @a armor.head with minecraft:diamond_helmet");
@@ -137,32 +174,19 @@ public final class HudScreenshotTest implements FabricClientGameTest {
                 && mc.player.getAirSupply() < mc.player.getMaxAirSupply() && mc.player.getArmorValue() == 20);
         check(ready, "zırh 20, emilim 40 ve su altında hava azalıyor olmalı");
         select(context, 1);
-        check(lines(context).size() == 5, "7 büyülü kılıçta 5 satır olmalı: " + texts(lines(context)));
-    }
-
-    /** Pencere boyutu ve GUI ölçeği (0 = otomatik). */
-    private static void setWindow(ClientGameTestContext context, int width, int height, int guiScale) {
-        context.getInput().resizeWindow(width, height);
-        context.runOnClient(mc -> {
-            mc.options.guiScale().set(guiScale);
-            mc.resizeGui();
+        List<EnchantmentHud.Line> lines = lines(context);
+        check(lines.size() == 4 && lines.get(3).text().getString().equals("+4 daha"),
+                "zırh sırasının üstünde 4 satır olmalı: " + texts(lines));
+        screenshot(context, "08-zirh-kabarcik-sari-kalp");
+        EnchantmentHud.Layout layout = lastLayout(context);
+        int[] tops = context.computeOnClient(mc -> {
+            int h = mc.getWindow().getGuiScaledHeight();
+            StatusBars bars = HudState.statusBars(mc);
+            return new int[] {bars.leftTop(h), bars.rightTop(h), h};
         });
-        context.waitTicks(2);
-    }
-
-    /** Önce boş yuvaya, sonra istenen yuvaya geçer (vanilya ad zamanlayıcısı baştan başlar). */
-    private static void select(ClientGameTestContext context, int slot) {
-        context.getInput().pressKey(KEYS[8]);
-        context.waitTicks(1);
-        context.getInput().pressKey(KEYS[slot]);
-        context.waitTicks(3);
-    }
-
-    private static List<EnchantmentHud.Line> lines(ClientGameTestContext context) {
-        return context.computeOnClient(mc -> EnchantmentHud.INSTANCE.currentLines(mc, mc.getWindow().getGuiScaledHeight()));
-    }
-
-    private static String texts(List<EnchantmentHud.Line> lines) {
-        return lines.stream().map(l -> l.text().getString()).toList().toString();
+        check(tops[0] == tops[2] - 67 && tops[1] == tops[2] - 49,
+                "sol sütun h−67 (zırh), sağ sütun h−49 (kabarcık) olmalı: " + tops[0] + ", " + tops[1]);
+        check(layout.bottom() <= Math.min(tops[0], tops[1]),
+                "blok (alt " + layout.bottom() + ") durum çubuklarının (" + tops[0] + ", " + tops[1] + ") üstünde kalmalı");
     }
 }

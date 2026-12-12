@@ -22,6 +22,8 @@ public final class EkrandaBuyulerFabric implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EkrandaBuyuler.init(FabricLoader.getInstance().getConfigDir());
+        // Ekranda Envanter'in envanter paneli ekranın ortasında: liste o varken panelin altında durur
+        EnchantmentHud.INSTANCE.setInventoryPanel(FabricLoader.getInstance().isModLoaded("ekrandaenvanter"));
 
         // Tikin BAŞINDA: vanilya Hud.tick tuşlar işlenmeden önce çalışır; tikin sonunda ilerletmek, kısayol
         // tuşuyla yuva değişince bir tik erken başlatıyordu (TimerSyncTest yakaladı)

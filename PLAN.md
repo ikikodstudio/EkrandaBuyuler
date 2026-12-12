@@ -240,8 +240,10 @@ Ayrıca envanter paneli olmasa bile uzun liste nişangâha kadar çıkabilir (N=
 - Blok, ekran ortasının belli bir altındaki tavan çizgisini geçmez. Sığmayan satırlar "+K daha"ya katılır
   (`LineLimiter` tavanı da hesaba katar, JUnit ile test edilir).
 - Tavan: Ekranda Envanter yüklüyse (`FabricLoader.isModLoaded("ekrandaenvanter")`) ortanın **28 px** altı
-  (envanter panelinin yarı yüksekliği 26 + 2 boşluk); değilse ortanın **15 px** altı (3. adımda bulundu: nişangâhın
-  altındaki saldırı göstergesi eşya değişince görünür ve orta+9 … orta+13 arasındadır; 10 px ile ad ona değiyordu).
+  (envanter panelinin yarı yüksekliği 26 + 2 boşluk); değilse saldırı göstergesi ayarına göre (5. adım,
+  `core/CrosshairClearance`): "nişangâh" kipinde ortanın **15 px** altı (şarj çubuğu orta+9 … orta+13), canlıya
+  bakarken tam şarjda büyük simge çizildiği karelerde **27 px** (simge orta+9 … orta+25); gösterge kapalı ya da
+  kısayol çubuğundaysa **10 px** (yalnızca nişangâh, orta+7'ye kadar).
 - Bu, 427×240'ta Ekranda Envanter yokken 4, varken 3 büyü satırı demek ("+K daha" dahil). Daha büyük pencerede/küçük GUI ölçeğinde
   N satırın hepsi sığar.
 - Zayıf yanı: Ekranda Envanter'in envanter paneli kapalıyken (J) ya da taşınmışken de tavan uygulanır.
@@ -349,7 +351,24 @@ Her adım `./test.sh` geçince commit (Türkçe mesaj). Push/release kuralları 
      önizleme; "Varsayılana dön", "Bitti". `SettingsScreenTest` gerçek fare tıklamalarıyla dener, dosyayı diskten
      yeniden okur. Görüntüler: 10 (TR), 11 (değişmiş), 12 (EN), 13 (Kontroller → "Ekranda Büyüler" → B).
    - `LangKeysTest`: 10 hazır renk adı, "Özel" ve "+K daha" anahtarları iki dil dosyasında da var.
-5. Ekranda Envanter ile birlikte: tavan (§5.2) + `gametest-birlikte`.
+5. ✅ Ayar ekranı arka planı + durum çubukları + büyük saldırı göstergesi + Ekranda Envanter ile birlikte.
+   - Ayar ekranı artık oyunun standart ekran arka planını kullanıyor (oyun içinde bulanık + koyu; `ModScreen`
+     arka planı ezmiyor). Görüntü 10 yeniden alındı.
+   - Durum çubukları (`core/StatusBars`, 8 JUnit): vanilya 26.2 `Hud` formülleriyle sol sütunun (kalpler, zırh) ve
+     sağ sütunun (yiyecek ya da binek canı, hava kabarcıkları) üst kenarı. Blok (ad dahil, yazı şeridi payıyla) ortadaki
+     20 px'lik boşluktan genişse ve bir sütunla yatayda kesişiyorsa tabanı `min(ad yeri, sütun üstü − 10)` olur;
+     tavan aynı, sığmayanlar "+K daha"ya. Vanilya düzeninde (1 kalp sırası, zırh/kabarcık) taban değişmez.
+     08 yeniden: zırh sırası h−67, blok tabanı h−77 → 480×270'te 4 satır (lanet + 2 büyü + "+4 daha"); oyun testi
+     sütun üst kenarlarını (h−67, h−49) ve çizilen bloğun onların üstünde kaldığını denetliyor.
+   - Büyük saldırı göstergesi (`compat/HudState.fullAttackIndicator`: vanilya `Hud.extractCrosshair` koşulunun
+     aynası — canlı hedef, tam şarj, saldırı gecikmesi > 5, hedef canlı, `ATTACK_RANGE` menzili) çizilen karelerde
+     tavan orta+27. Not: bu karelerde satır sayısı bir azalabilir (480×270'te 5 → 4); canlıdan bakış ayrılınca geri
+     gelir. Görüntü 16: yapay zekâsız köylüye bakarken; test bloğun gösterge altından başladığını denetliyor.
+   - Ekranda Envanter: `fabric/` yüklü olup olmadığına bakar → tavan 28. `./test.sh gametest-birlikte` (§5.3) +
+     `BirlikteTest`: envanter dolu, zırh + kalkan, 7 büyülü kılıç; 1920×1080'de GUI 2 (5 satır) ve 4 (4 satır).
+     Ekranda Envanter'in o karede çizdiği paneller (`EkrandaEnvanter.HUD.lastRects()`, yansıtmayla; derleme
+     bağımlılığı yok) ile bizim blok kesişmiyor. Görüntüler `15-birlikte-gui2`, `15-birlikte-gui4`.
+     Ekranda Envanter yüklüyken `HudScreenshotTest` atlanır (tavan farklı); diğer oyun testleri onunla da geçiyor.
 6. Simge (§8'deki 3 fikirden kullanıcının seçtiği), README (TR + EN, dürüst not), CHANGELOG, KONTROL.md, jar `dist/`.
    Kullanıcı gerçek oyunda denedikten sonra `v0.1.0` etiketi + GitHub release (**onayla**).
 

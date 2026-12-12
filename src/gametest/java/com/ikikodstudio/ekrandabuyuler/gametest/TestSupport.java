@@ -1,5 +1,8 @@
 package com.ikikodstudio.ekrandabuyuler.gametest;
 
+import com.ikikodstudio.ekrandabuyuler.hud.EnchantmentHud;
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -64,6 +67,43 @@ final class TestSupport {
     static void screenshot(ClientGameTestContext context, String name) {
         context.runOnClient(TestSupport::clearToastsAndChat);
         context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix());
+    }
+
+    private static final int[] KEYS = {InputConstants.KEY_1, InputConstants.KEY_2, InputConstants.KEY_3,
+            InputConstants.KEY_4, InputConstants.KEY_5, InputConstants.KEY_6, InputConstants.KEY_7,
+            InputConstants.KEY_8, InputConstants.KEY_9};
+
+    /** Pencere boyutu ve GUI ölçeği (0 = otomatik). */
+    static void setWindow(ClientGameTestContext context, int width, int height, int guiScale) {
+        context.getInput().resizeWindow(width, height);
+        context.runOnClient(mc -> {
+            mc.options.guiScale().set(guiScale);
+            mc.resizeGui();
+        });
+        context.waitTicks(2);
+    }
+
+    /** Önce boş yuvaya (9), sonra istenen yuvaya geçer (vanilya ad zamanlayıcısı baştan başlar). */
+    static void select(ClientGameTestContext context, int slot) {
+        context.getInput().pressKey(KEYS[8]);
+        context.waitTicks(1);
+        context.getInput().pressKey(KEYS[slot]);
+        context.waitTicks(3);
+    }
+
+    /** Şu anki ekran durumuna göre çizilecek satırlar. */
+    static List<EnchantmentHud.Line> lines(ClientGameTestContext context) {
+        return context.computeOnClient(mc -> EnchantmentHud.INSTANCE.currentLines(mc,
+                mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
+    }
+
+    /** Son çizilen karedeki blok (ad + satırlar). */
+    static EnchantmentHud.Layout lastLayout(ClientGameTestContext context) {
+        return context.computeOnClient(mc -> EnchantmentHud.INSTANCE.lastLayout());
+    }
+
+    static String texts(List<EnchantmentHud.Line> lines) {
+        return lines.stream().map(l -> l.text().getString()).toList().toString();
     }
 
     static void check(boolean condition, String message) {

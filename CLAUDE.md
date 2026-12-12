@@ -48,7 +48,9 @@ yapısı, betikleri ve kodu kopyalanabilir.
   (ekran izni gerekmez). Görsel değişiklikten sonra çalıştır ve görüntülere bak.
 - `./test.sh gametest-modmenu` → aynı oyun testleri Mod Menu yüklüyken (görüntüler `build/ekran-goruntuleri/<düğüm>-modmenu/`)
 - Yeni oyun testi sınıfı → `build.gradle.kts` içindeki `processGametestResources` listesine de ekle.
-- `./test.sh gametest-birlikte` → Ekranda Envanter'in jar'ı ile birlikte (git'e girmeyen `yan-modlar/` üzerinden)
+- `./test.sh gametest-birlikte` → Ekranda Envanter'in jar'ı ile birlikte (git'e girmeyen `yan-modlar/` üzerinden;
+  jar `EKRANDA_ENVANTER_JAR` ya da `${EKRANDA_ENVANTER_DIR:-../EkrandaEnvanter}/dist/`; görüntüler
+  `build/ekran-goruntuleri/<düğüm>-birlikte/`)
 - **`runDirectory = run/` yalnızca `client` çalıştırma ayarına verilir** (oyun testi kendi klasörünü her seferinde siler).
 
 ## Araç sürümleri

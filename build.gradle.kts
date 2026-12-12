@@ -33,6 +33,12 @@ dependencies {
     modCompileOnly(modMenu)
     if (providers.gradleProperty("ekranda.modmenu").orNull == "true") modLocalRuntime(modMenu)
 
+    // Birlikte test (./test.sh gametest-birlikte): git'e girmeyen yan-modlar/ klasöründeki jar'lar (Ekranda Envanter)
+    // yalnızca -Pekranda.yanModlar=true ile yüklenir; jar'a girmez
+    if (providers.gradleProperty("ekranda.yanModlar").orNull == "true") {
+        modLocalRuntime(fileTree(rootProject.file("yan-modlar")) { include("*.jar") })
+    }
+
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -102,7 +108,7 @@ tasks {
 
     named<ProcessResources>("processGametestResources") {
         // Yeni oyun testi sınıfı eklenince buraya da yaz
-        val tests = listOf("SkeletonTest", "TimerSyncTest", "HudScreenshotTest", "SettingsScreenTest")
+        val tests = listOf("SkeletonTest", "TimerSyncTest", "HudScreenshotTest", "SettingsScreenTest", "BirlikteTest")
             .joinToString(", ") { "\"com.ikikodstudio.ekrandabuyuler.gametest.$it\"" }
         val entrypoints = "\"fabric-client-gametest\": [$tests]"
         inputs.property("entrypoints", entrypoints)

@@ -4,6 +4,8 @@
 #   ./test.sh client   → geliştirme istemcisini açar (gradlew runClient, çalışma klasörü ./run)
 #   ./test.sh gametest [düğüm] → otomatik istemci testi + ekran görüntüleri (build/ekran-goruntuleri/<düğüm>/)
 #   ./test.sh gametest-modmenu [düğüm] → aynı test, Mod Menu yüklüyken
+#   ./test.sh gametest-birlikte [düğüm] → Ekranda Envanter ile birlikte (jar: EKRANDA_ENVANTER_JAR ya da
+#       ${EKRANDA_ENVANTER_DIR:-../EkrandaEnvanter}/dist/ içindeki en yeni jar; git'e girmeyen yan-modlar/'a kopyalanır)
 set -euo pipefail
 cd "$(dirname "$0")"
 source scripts/ortam.sh
@@ -130,8 +132,32 @@ PY
         echo "Ekran görüntüleri:"
         ls -1 "$PWD/$hedef"/*.png 2>/dev/null || echo "   (bulunamadı)"
         ;;
+    gametest-birlikte)
+        # Ekranda Envanter'in jar'ı yalnızca yan-modlar/ üzerinden oyun testine eklenir; gerçek Minecraft
+        # klasörüne ya da Modrinth profillerine dokunulmaz. Yol depo köküne göreli ya da ortam değişkeninden.
+        mc="${dugum%%-*}"   # 26.2-fabric → 26.2
+        jar="${EKRANDA_ENVANTER_JAR:-}"
+        if [ -z "$jar" ]; then
+            jar="$(ls -1t "${EKRANDA_ENVANTER_DIR:-../EkrandaEnvanter}"/dist/ekrandaenvanter-*+mc"$mc".jar 2>/dev/null | head -n 1 || true)"
+        fi
+        if [ -z "$jar" ] || [ ! -f "$jar" ]; then
+            echo "HATA: Ekranda Envanter jar'ı bulunamadı (mc $mc). EKRANDA_ENVANTER_JAR ya da EKRANDA_ENVANTER_DIR ver," >&2
+            echo "      ya da ../EkrandaEnvanter içinde ./build.sh çalıştır." >&2
+            exit 1
+        fi
+        rm -rf yan-modlar && mkdir -p yan-modlar
+        cp "$jar" yan-modlar/
+        echo "==> Yan mod: $(basename "$jar")"
+        ./gradlew -Pekranda.yanModlar=true ":$dugum:runClientGameTest"
+        hedef="build/ekran-goruntuleri/$dugum-birlikte"
+        rm -rf "$hedef" && mkdir -p "$hedef"
+        cp versions/"$dugum"/build/run/clientGameTest/screenshots/*.png "$hedef"/ 2>/dev/null || true
+        echo
+        echo "Ekran görüntüleri:"
+        ls -1 "$PWD/$hedef"/*.png 2>/dev/null || echo "   (bulunamadı)"
+        ;;
     *)
-        echo "Kullanım: ./test.sh [check|client|gametest|gametest-modmenu] [düğüm]" >&2
+        echo "Kullanım: ./test.sh [check|client|gametest|gametest-modmenu|gametest-birlikte] [düğüm]" >&2
         exit 2
         ;;
 esac

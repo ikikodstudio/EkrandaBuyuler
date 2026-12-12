@@ -108,11 +108,6 @@ public final class SettingsScreen extends ModScreen {
     }
 
     @Override
-    protected int backgroundColor() {
-        return 0xB0101010; // arkadaki oyun soluk görünür, yazılar okunur
-    }
-
-    @Override
     protected void draw(GuiCanvas c, int mouseX, int mouseY) {
         c.text(title, (width - c.textWidth(title)) / 2, 14, 0xFFFFFFFF, true);
         drawPreview(c);

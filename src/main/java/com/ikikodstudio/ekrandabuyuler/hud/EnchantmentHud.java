@@ -3,11 +3,14 @@ package com.ikikodstudio.ekrandabuyuler.hud;
 import com.ikikodstudio.ekrandabuyuler.EkrandaBuyuler;
 import com.ikikodstudio.ekrandabuyuler.compat.Enchantments;
 import com.ikikodstudio.ekrandabuyuler.compat.GuiCanvas;
+import com.ikikodstudio.ekrandabuyuler.compat.HudState;
 import com.ikikodstudio.ekrandabuyuler.core.ColorRule;
+import com.ikikodstudio.ekrandabuyuler.core.CrosshairClearance;
 import com.ikikodstudio.ekrandabuyuler.core.EnchantmentOrder;
 import com.ikikodstudio.ekrandabuyuler.core.HighlightTimer;
 import com.ikikodstudio.ekrandabuyuler.core.LineLimiter;
 import com.ikikodstudio.ekrandabuyuler.core.ModSettings;
+import com.ikikodstudio.ekrandabuyuler.core.StatusBars;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -18,6 +21,8 @@ import net.minecraft.world.level.GameType;
 /**
  * Eşya adının altındaki büyü listesi. Vanilya adı (oyunun kendi koduyla) satır sayısı kadar yukarı kaydırılır,
  * büyüler adın altına, adın eski yerine doğru çizilir: blok alttan vanilya adının yerine dayanır, yukarı büyür.
+ * Kalp/zırh ya da kabarcık sırası adın hizasına çıkmışsa blok onların üstüne kalkar (core/StatusBars); yukarıda
+ * nişangâh ve saldırı göstergesinin altında durur (core/CrosshairClearance).
  * Zamanlama ve saydamlık vanilya adınınkiyle aynıdır (core/HighlightTimer).
  */
 public final class EnchantmentHud {
@@ -28,14 +33,24 @@ public final class EnchantmentHud {
     /** Vanilya adının y'si: ekranın altından 59 px yukarıda; yaratıcı/izleyici kipte 14 px aşağı. */
     static final int NAME_FROM_BOTTOM = 59;
     static final int NO_HEALTH_SHIFT = 14;
-    /**
-     * Blok, ekran ortasının bu kadar altını geçmez. Nişangâhın altındaki saldırı göstergesi (eşya değişince görünür)
-     * 26.2'de orta + 9 ile orta + 13 arasında; 2 px boşluk bırakılır.
-     */
-    static final int CROSSHAIR_MARGIN = 15;
+    /** Yazının arka şeridi (textWithBackdrop) metnin iki yanından taşar; genişliğe eklenir. */
+    private static final int BACKDROP_PAD = 4;
 
     /** Çizilecek bir satır: metin + 0xRRGGBB renk. */
     public record Line(Component text, int rgb, ColorRule kind) {}
+
+    /**
+     * Bir karede çizilecekler: satırlar, en alt satırın y'si ve bloğun (ad dahil) kapladığı alan.
+     * {@code top} adın yazısının üst kenarı, {@code bottom} son satırın alt kenarı (dahil değil; yazı + gölge 9 px).
+     */
+    public record Layout(List<Line> lines, int baseY, int left, int top, int right, int bottom) {
+        static final Layout EMPTY = new Layout(List.of(), 0, 0, 0, 0, 0);
+    }
+
+    /** Ekranda Envanter yüklü mü (fabric/ söyler): envanter paneli ekranın ortasında olabilir. */
+    private boolean inventoryPanel;
+    /** Son çizilen blok (oyun testleri için); liste yoksa boş. */
+    private volatile Layout lastLayout = Layout.EMPTY;
 
     private final HighlightTimer<ItemStack> timer = new HighlightTimer<>(
             // Vanilya: aynı tür ve aynı görünen ad
@@ -51,6 +66,14 @@ public final class EnchantmentHud {
         ItemStack selected = mc.player.getInventory().getSelectedItem();
         timer.tick(selected, selected.isEmpty(), mc.options.notificationDisplayTime().get());
         current = selected;
+    }
+
+    public void setInventoryPanel(boolean present) {
+        inventoryPanel = present;
+    }
+
+    public Layout lastLayout() {
+        return lastLayout;
     }
 
     /** Bizim zamanlayıcının değeri (oyun testi vanilyanınkiyle karşılaştırır). */
@@ -87,10 +110,30 @@ public final class EnchantmentHud {
     }
 
     /** Ekrandaki duruma göre satırlar (tavan dahil). Oyun testi de kullanır. */
-    public List<Line> currentLines(Minecraft mc, int guiHeight) {
+    public List<Line> currentLines(Minecraft mc, int guiWidth, int guiHeight) {
+        return layout(mc, guiWidth, guiHeight).lines();
+    }
+
+    /**
+     * Bloğun yeri ve sığan satırlar. Önce ayardaki kadar satırla en geniş satır ölçülür; blok bir durum çubuğu
+     * sütunuyla yatayda çakışıyorsa taban o sütunun üstüne kalkar. Sonra taban ile tavan arasına sığan kadar satır alınır.
+     */
+    public Layout layout(Minecraft mc, int w, int h) {
         ModSettings s = EkrandaBuyuler.settings();
-        int fit = LineLimiter.fittingLines(nameY(mc, guiHeight), guiHeight / 2 + CROSSHAIR_MARGIN, LINE_HEIGHT);
-        return lines(current, mc, s, Math.min(s.maxLines, fit));
+        List<Line> lines = lines(current, mc, s, s.maxLines);
+        if (lines.isEmpty()) return Layout.EMPTY;
+        int width = mc.font.width(current.getHoverName());
+        for (Line line : lines) width = Math.max(width, mc.font.width(line.text()));
+        width += BACKDROP_PAD;
+
+        StatusBars bars = HudState.statusBars(mc);
+        int base = bars.blockBottom(nameY(mc, h), w, h, width, LINE_HEIGHT);
+        int margin = CrosshairClearance.margin(HudState.indicatorMode(mc), HudState.fullAttackIndicator(mc), inventoryPanel);
+        int fit = LineLimiter.fittingLines(base, h / 2 + margin, LINE_HEIGHT);
+        if (fit < lines.size()) lines = lines(current, mc, s, Math.min(s.maxLines, fit));
+        if (lines.isEmpty()) return Layout.EMPTY;
+        int left = (w - width) / 2;
+        return new Layout(lines, base, left, base - lines.size() * LINE_HEIGHT, left + width, base + 9);
     }
 
     /**
@@ -101,20 +144,23 @@ public final class EnchantmentHud {
         int alpha = timer.alpha();
         // Vanilya: izleyici kipinde ad çizilmez
         boolean spectator = mc.gameMode != null && mc.gameMode.getPlayerMode() == GameType.SPECTATOR;
-        List<Line> lines = alpha > 0 && !spectator ? currentLines(mc, canvas.height()) : List.of();
+        Layout layout = alpha > 0 && !spectator ? layout(mc, canvas.width(), canvas.height()) : Layout.EMPTY;
+        lastLayout = layout;
+        List<Line> lines = layout.lines();
         if (lines.isEmpty()) {
             vanillaName.run();
             return;
         }
         int k = lines.size();
-        int nameY = nameY(mc, canvas.height());
-        canvas.pushOffsetY(-k * LINE_HEIGHT);
+        int base = layout.baseY();
+        // Ad: satır sayısı kadar, taban kalktıysa o kadar da yukarı
+        canvas.pushOffsetY(base - nameY(mc, canvas.height()) - k * LINE_HEIGHT);
         vanillaName.run();
         canvas.pop();
         for (int i = 0; i < k; i++) {
             Line line = lines.get(i);
             int x = (canvas.width() - canvas.textWidth(line.text())) / 2;
-            int y = nameY - (k - 1 - i) * LINE_HEIGHT;
+            int y = base - (k - 1 - i) * LINE_HEIGHT;
             canvas.textWithBackdrop(line.text(), x, y, alpha << 24 | line.rgb());
         }
     }
