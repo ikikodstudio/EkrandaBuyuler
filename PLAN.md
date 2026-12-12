@@ -837,3 +837,9 @@ bayt bayt aynı (yalnızca `fabric.mod.json` aralığı ve MANIFEST farklı); 1.
 (`+mc1.21.2-1.21.4`). Loader alt sınırı 0.16.8 (EE'nin 1.21.2–1.21.3 grubu; 1.21.4'te oyuncunun Fabric API'si zaten
 0.16.9 ister). `-max` testi için toml'a `test.max_ee_title` / `test.max_modmenu` eklendi (grup EE'nin iki grubuna
 yayıldığı için). 1.21.4 kodu (`>=1.21.4` dalları) yerinde: `-max` düğümü 1.21.4 olarak derlenir.
+
+**Tam tur ✅ (2026-12-12):** `./test.sh tum-surumler` çıkış 0. 10 düğümün hepsinde `check`, `gametest`, `birlikte`,
+`modmenu` ✔; birden çok sürümü kapsayan 7 düğümde `max` ve `max+birlikte` ✔. Sayaç her düğümde 331 tik / 0 fark;
+pencere hiçbir testte öne gelmedi; `[eylem-çubuğu]` denetimi (18) her düğümde aynı yerleşim. `./build.sh all` → 10
+jar + `SHA256SUMS.txt` (`dist/`, git dışı). Jar'larda test sınıfı yok; `SelectedItemNameMixin` yalnızca 1.21–1.21.5
+jar'larında. Sırada: KONTROL-v0.2.md elle denetimi, onaydan sonra `main`'e birleştirme ve v0.2.0 release.
