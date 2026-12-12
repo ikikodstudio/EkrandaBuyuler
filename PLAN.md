@@ -318,7 +318,9 @@ Her adım `./test.sh` geçince commit (Türkçe mesaj). Push/release kuralları 
    denetliyor, test dünyası açılıyor (`01-iskelet.png`); `./build.sh` → `dist/ekrandabuyuler-0.1.0+mc26.2.jar`.
    `gametest-max` ve eski sürüm oyun testi düzeneği v0.2'de eklenecek. Yeni oyun testi sınıfı
    `build.gradle.kts` → `processGametestResources` listesine de yazılır.
-2. `core/` (`LineLimiter`, `ColorRule`, `HighlightTimer`, `ModSettings`) + `config/ConfigStore` + JUnit. Dil dosyaları.
+2. ✅ `core/` (`LineLimiter`, `ColorRule`, `EnchantmentOrder`, `TooltipVisibility`, `HighlightTimer`, `ColorPalette`,
+   `ModSettings`) + `config/ConfigStore` + JUnit (45 test). Sayaç vanilyanın duraklatma kuralını da izler:
+   `Hud.tick` oyun duraklatılınca çağrılmaz → bizim sayaç da `isPaused()` iken ilerlemez. Renk adı dil anahtarları 4. adımda.
 3. HUD: `HELD_ITEM_TOOLTIP` sarmalayıcı, büyü okuma (eşya + kitap), çizim, solma. Oyun testi + ekran görüntüleri.
    **Görüntüleri kullanıcıya gösterip satır aralığını ve renkleri onaylatırım.**
 4. Ayar ekranı + B tuşu + Mod Menu (Mod Menu sürümü burada indirilir).
