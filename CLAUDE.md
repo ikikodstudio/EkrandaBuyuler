@@ -6,7 +6,11 @@ yapısı, betikleri ve kodu kopyalanabilir.
 
 ## Kimlik (değişmez)
 - Ad: Ekranda Büyüler · Mod kimliği: `ekrandabuyuler` · Paket: `com.ikikodstudio.ekrandabuyuler`
-- Depo: `ikikodstudio/EkrandaBuyuler` (şimdilik GİZLİ, sonra herkese açılacak) · Lisans: MIT
+- Depo: `ikikodstudio/EkrandaBuyuler` · Lisans: MIT
+- **Depo herkese açık (2026-12-12'den beri); açık depo kuralları geçerli:** her commit ve push hemen herkese görünür,
+  geri alınamaz sayılır. Kişisel bilgi, mutlak yol, token/anahtar, başka modun dosyası (`yan-modlar/`) ya da oyun
+  dokusu asla commit'e girmez (kural 3 ve 8; `./test.sh` denetler). Geçmiş yeniden yazılmaz (force push yok).
+  Release, etiket ve jar paylaşımı yine onayla.
 - Kullanıcıyla Türkçe konuş. **Raporlar (ara rapor, iş sonu raporu, tablolar dahil) her zaman Türkçe yazılır.**
 
 ## Kesin kurallar
@@ -24,8 +28,7 @@ yapısı, betikleri ve kodu kopyalanabilir.
    Yeni anahtarı iki dosyaya birden ekle. Büyü adları oyunun kendi çevirisinden gelir.
 5. Bitmiş jar `dist/` klasöründe kalır; mods klasörüne kullanıcı kendisi koyar.
 6. **Commit:** bir adım bitip `./test.sh` geçince sormadan commit yapılabilir; mesajlar Türkçe.
-   **Onay gerekenler:** GitHub deposu oluşturma, ilk push (depo açılana kadar), release/etiket, jar paylaşımı, depoyu
-   herkese açma, yeni bağımlılık/indirme, Ekranda Envanter'de değişiklik, gerçek Minecraft klasörüne dokunan her şey.
+   **Onay gerekenler:** release/etiket, jar paylaşımı, depo ayarı değişikliği (görünürlük, silme), yeni bağımlılık/indirme, Ekranda Envanter'de değişiklik, gerçek Minecraft klasörüne dokunan her şey.
 7. Plan dışı büyük değişikliği ve yeni ayarı önce sor. Aşamalar PLAN.md §7'de.
 8. **Depo dosyalarına mutlak yol ya da kişisel bilgi yazma** (kullanıcı klasörü yolu, kullanıcı adı, gerçek ad, e-posta,
    token/anahtar). Depo köküne göreli yol (`dist/…`, `../EkrandaEnvanter`) ya da `~/…` kullan. `./test.sh` denetler.

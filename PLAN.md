@@ -3,7 +3,7 @@
 İstemci tarafı Fabric HUD modu. Oyuncu elindeki eşyayı değiştirince vanilya oyun kısayol çubuğunun üstünde eşyanın
 adını kısa süre gösterir; bu mod o adın altında eşyanın büyülerini listeler.
 
-Mod kimliği: `ekrandabuyuler` (değişmez). Depo: `ikikodstudio/EkrandaBuyuler` (şimdilik GİZLİ, sonra herkese açık), MIT lisans.
+Mod kimliği: `ekrandabuyuler` (değişmez). Depo: `ikikodstudio/EkrandaBuyuler` (2026-12-12'den beri herkese açık), MIT lisans.
 Kardeş proje ve yapı örneği: Ekranda Envanter (`../EkrandaEnvanter`). Bilgiler 2026-12-12 tarihinde Ekranda Envanter'in
 dosyalarından ve Gradle önbelleğindeki Minecraft 26.2 / Fabric API 0.161.1+26.2 jar'larından alındı.
 
@@ -38,7 +38,7 @@ Ekranda Envanter kullanıcının kendi projesidir; yapısı, betikleri ve kodu b
 | Tuş adı / kategori | `key.ekrandabuyuler.open_settings` / `key.category.ekrandabuyuler.main` |
 | Oyun testi modu | `ekrandabuyuler-gametest` (paket `…ekrandabuyuler.gametest`) |
 | Jar adı | `ekrandabuyuler-0.1.0+mc26.2.jar` (`dist/` içinde) |
-| Depo | `ikikodstudio/EkrandaBuyuler` (gizli) |
+| Depo | `ikikodstudio/EkrandaBuyuler` (herkese açık) |
 | `fabric.mod.json` yazar | `ikikodstudio` |
 | Sürüm | v0.1 = `0.1.0` |
 
@@ -389,7 +389,7 @@ Her adım `./test.sh` geçince commit (Türkçe mesaj). Push/release kuralları 
    - README ekran görüntüleri `docs/ekran-goruntuleri/` (oyun testinden).
    - Sıradaki: kullanıcı jar'ı kendi 26.2 profilinde KONTROL.md'ye göre dener. Sonra `v0.1.0` etiketi + GitHub
      release (**onayla**); depoyu herkese açmak ayrı onay.
-6b. ✅ Düzeltme (kullanıcının gerçek oyun denemesi: Ekranda Envanter ile liste gereğinden kısa). §5.2'deki engel
+7. ✅ Düzeltme (kullanıcının gerçek oyun denemesi: Ekranda Envanter ile liste gereğinden kısa). §5.2'deki engel
    kutuları, 9 px satır aralığı, en az bir büyü kuralı, yansıtma hatasında güvenli geri çekilme.
    - Önceki test neden kaçırdı: `BirlikteTest` envanteri hep dolduruyordu, daha büyük GUI (480×270) kullanıyordu,
      Ekranda Envanter ile zırh/emilim senaryosu yoktu ve yalnızca çakışmayı denetliyordu (satır sayısını değil).
@@ -400,12 +400,24 @@ Her adım `./test.sh` geçince commit (Türkçe mesaj). Push/release kuralları 
    - Oyun testi penceresi öne gelip odak almaz: yalnızca gametest kaynak kümesinde ön başlatma
      (`WindowFocusSetup`, macOS menü çubuğu ipucu) + `WindowFocusMixin` (`GLFW_FOCUS_ON_SHOW` kapalı). Jar'a girmez.
 
-**v0.2 (1.21 → 26.4)**
-7. Ekranda Envanter'in sırasıyla düğüm ekleme (26.4 → 26.3 → 26.1 → 1.21.11 → … → 1.21), `gametest-max`.
-   Bilinen farklar: HUD kaydı (1.21.4–1.21.5 katman API'si, 1.21–1.21.3'te `HELD_ITEM_TOOLTIP` yok → `compat/mixin/`
-   içinde küçük mixin), büyü bileşenleri (1.21'den beri var), tuş/ekran olayları. Ayrıntı Ekranda Envanter PLAN.md §2.2.
-8. (İsteğe bağlı) Ekranda Envanter ile `ObjectShare` haberleşmesi (§5.2).
-9. Depoyu herkese açma (**onayla**; önce bütün geçmiş kişisel bilgi için taranır).
+8. ✅ v0.1.0 yayımlandı (2026-12-12): CHANGELOG tarihli, `v0.1.0` etiketi, GitHub release (jar + `SHA256SUMS.txt`,
+   Türkçe not + İngilizce özet, "Claude Code yardımıyla yapıldı" notu). Release'ten geri indirilen jar'ın SHA-256'sı
+   yerel dosyayla aynı: `12155a63e7401263c54554c3c78ac32a53107b2c458fd968dfa3f69886e5dee6`.
+9. ✅ Depo herkese açıldı (2026-12-12). Önce tarama: bütün geçmiş (9 commit, 1 etiket, 324 nesne; force push yok)
+   kişisel bilgi/yol/token için temiz; yazar kimlikleri Ekranda Envanter'le aynı (GitHub noreply); başka modun
+   dosyası yok; görüntülerde kişisel bilgi ve PNG üst verisi yok. Açıldıktan sonra README bağlantıları oturumsuz 200,
+   oturumsuz indirilen jar'ın SHA-256'sı doğru. Konu etiketleri: minecraft, fabric, fabric-mod, minecraft-mod, hud.
+
+**v0.2 (1.21 → 26.4) — yapılacaklar**
+- [ ] Düğümler Ekranda Envanter'in sırasıyla: 26.4 → 26.3 → 26.1 → 1.21.11 → … → 1.21; her düğümde `./test.sh`,
+      oyun testleri ve `gametest-max`. Ayrıntı Ekranda Envanter PLAN.md §2.2.
+- [ ] Bilinen farklar `compat/` içinde: HUD kaydı (1.21.4–1.21.5 katman API'si; 1.21–1.21.3'te `HELD_ITEM_TOOLTIP`
+      yok → `compat/mixin/` içinde küçük mixin), büyü bileşenleri (1.21'den beri var), tuş/ekran olayları
+      (26.3+ SDL: `InputConstants`).
+- [ ] Durum çubuğu kuralını (`core/StatusBars`) her sürümün vanilya koduyla karşılaştır.
+- [ ] Ekranda Envanter ile birlikte testi (`gametest-birlikte`, a–g senaryoları) her düğümde.
+- [ ] (İsteğe bağlı, onayla) Ekranda Envanter ile `ObjectShare` haberleşmesi; yansıtmanın yerini alır (§5.2).
+- [ ] Her sürüm için jar + `SHA256SUMS.txt`, README indirme tablosu, CHANGELOG; release (**onayla**).
 
 ---
 
