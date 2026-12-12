@@ -803,3 +803,11 @@ pencere odağı izleyicisi), CLAUDE.md. Etkin Stonecutter sürümü hep 26.2 kal
 - Sonuç (ikisinde de): `check` ✔; `gametest` ✔ (sayaç 331/0, 22 görüntü); `gametest-max` ✔ (1.21.10 / 1.21.8);
   `gametest-birlikte` ✔ ve `max+birlikte` ✔ (EE `0.2.0+mc1.21.10` / `0.2.0+mc1.21.8`); `gametest-modmenu` ✔
   (16.0.1 / 15.0.2); pencere öne gelmedi.
+
+**1.21.5 ✅ (2026-12-12):** ilk mixin sürümü. `compat/mixin/SelectedItemNameMixin` (`@WrapOperation`,
+`Gui.renderHotbarAndDecorations` → `renderSelectedItemName`) ilk denemede tuttu, yedek `@Inject` gerekmedi; kanca
+denetimi (01 sonrası 3 satır) ve vanilya piksel testi (05b) geçti. Jar'da refmap yok: Loom mixin hedeflerini
+jar'ı dönüştürürken bytecode'a ara adlarla yazıyor (`method_55805`/`method_1749`, accessor `field_2018`/`field_2041`;
+javap ile doğrulandı) → oyuncunun oyununda da geçerli.
+- Sonuç: `check` ✔; `gametest` ✔ (sayaç 331/0, 22 görüntü); `gametest-max` (1.21.5) ✔; `gametest-birlikte` ✔ ve
+  `max+birlikte` ✔ (EE `0.2.0+mc1.21.5`); `gametest-modmenu` ✔ (14.0.2); pencere öne gelmedi.
