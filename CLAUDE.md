@@ -11,7 +11,8 @@ yapısı, betikleri ve kodu kopyalanabilir.
   geri alınamaz sayılır. Kişisel bilgi, mutlak yol, token/anahtar, başka modun dosyası (`yan-modlar/`) ya da oyun
   dokusu asla commit'e girmez (kural 3 ve 8; `./test.sh` denetler). Geçmiş yeniden yazılmaz (force push yok).
   Release, etiket ve jar paylaşımı yine onayla.
-- **v0.2 çalışması `v0.2` dalında** yapılır ve o dala push edilir; `main`'e birleştirme release onayıyla birlikte.
+- v0.2.0 yayımlandı (2026-12-12), `v0.2` dalı birleştirilip silindi. Yeni büyük iş (ör. ObjectShare) kendi dalında
+  yapılır; `main`'e birleştirme release onayıyla birlikte.
 - Kullanıcıyla Türkçe konuş. **Raporlar (ara rapor, iş sonu raporu, tablolar dahil) her zaman Türkçe yazılır.**
 
 ## Kesin kurallar

@@ -7,7 +7,8 @@ Mod kimliği: `ekrandabuyuler` (değişmez). Depo: `ikikodstudio/EkrandaBuyuler`
 Kardeş proje ve yapı örneği: Ekranda Envanter (`../EkrandaEnvanter`). Bilgiler 2026-12-12 tarihinde Ekranda Envanter'in
 dosyalarından ve Gradle önbelleğindeki Minecraft 26.2 / Fabric API 0.161.1+26.2 jar'larından alındı.
 
-**Durum:** plan 2026-12-12'de onaylandı; §10'daki soruların hepsinde öneriler kabul edildi.
+**Durum:** v0.1.0 (26.2) ve **v0.2.0 (1.21 → 26.4) ✅ yayımlandı (2026-12-12).** Sıradaki: ObjectShare, ayrı iş
+(önce Ekranda Envanter v0.3.0; §11.6, onayla).
 
 ---
 
@@ -409,7 +410,9 @@ Her adım `./test.sh` geçince commit (Türkçe mesaj). Push/release kuralları 
    dosyası yok; görüntülerde kişisel bilgi ve PNG üst verisi yok. Açıldıktan sonra README bağlantıları oturumsuz 200,
    oturumsuz indirilen jar'ın SHA-256'sı doğru. Konu etiketleri: minecraft, fabric, fabric-mod, minecraft-mod, hud.
 
-**v0.2 (1.21 → 26.4)**: plan, aşamalar, test planı ve ilerleme **§11**'de (onaylandı, `v0.2` dalında).
+**v0.2 (1.21 → 26.4) ✅ v0.2.0 yayımlandı (2026-12-12)**: plan, aşamalar, test planı ve ilerleme **§11**'de.
+
+**Sıradaki:** ObjectShare (§11.6), ayrı iş; Ekranda Envanter'de de değişiklik gerektirdiği için onayla başlar.
 
 ---
 
@@ -467,7 +470,7 @@ büyü her zaman, yalnızca "+K daha" asla; Ekranda Envanter okunamazsa tek uyar
 
 ---
 
-## 11. v0.2 planı: Minecraft 1.21 → 26.4 (2026-12-12'de onaylandı; kararlar §11.12)
+## 11. v0.2 planı: Minecraft 1.21 → 26.4 (2026-12-12'de onaylandı; kararlar §11.12) ✅ v0.2.0 yayımlandı
 
 Kaynak (2026-12-12): Ekranda Envanter v0.2.0 (PLAN.md §2, §7 adım 10–11; `build.gradle.kts`, `GuiMixin`,
 `gametest/legacy/`) ve `~/.gradle` önbelleğindeki (Ekranda Envanter'den kalan) Mojang adlı oyun jar'ları ile
@@ -667,8 +670,8 @@ anlatıcı kısayolu (< 1.21.9: `Screen.hasControlDown()`, macOS'ta Cmd) `javap`
 9. **1.21.2**: eski oyun testi düzeneği (`gametest/legacy/`, EE'den uyarlanır). 1.21.2–1.21.4 birleştirme denemesi (soru 1).
 10. **1.21**: kabarcık kuralı (`renderPlayerHealth` içinde), eski düzenek.
 11. Bitiş: `./test.sh tum-surumler` temiz, `./build.sh all` (10 jar + SHA256SUMS; 1.21.2–1.21.4 birleşti), README (TR+EN) "hangi sürüme hangi
-    dosya" tablosu, CHANGELOG 0.2.0, KONTROL-v0.2.md, `mod.version = 0.2.0`. Release **onayla**.
-12. (Ayrı iş, onayla) ObjectShare (§11.6).
+    dosya" tablosu, CHANGELOG 0.2.0, KONTROL-v0.2.md, `mod.version = 0.2.0`. Release **onayla**. ✅
+12. **Sıradaki** (ayrı iş, onayla) ObjectShare (§11.6).
 
 ### 11.9 İndirmeler
 
@@ -843,3 +846,10 @@ yayıldığı için). 1.21.4 kodu (`>=1.21.4` dalları) yerinde: `-max` düğüm
 pencere hiçbir testte öne gelmedi; `[eylem-çubuğu]` denetimi (18) her düğümde aynı yerleşim. `./build.sh all` → 10
 jar + `SHA256SUMS.txt` (`dist/`, git dışı). Jar'larda test sınıfı yok; `SelectedItemNameMixin` yalnızca 1.21–1.21.5
 jar'larında. Sırada: KONTROL-v0.2.md elle denetimi, onaydan sonra `main`'e birleştirme ve v0.2.0 release.
+
+**v0.2.0 yayımlandı ✅ (2026-12-12):** kullanıcı 1.21.1 ve 26.2'de gerçek oyunda denedi, onayladı. `v0.2` dalı
+`main`'e hızlı ileri sarmayla birleştirildi (force push yok), dal yerelde ve uzakta silindi. Jar'lar `main`'den
+yeniden üretildi; özetler birleştirmeden öncekilerle aynı (derleme tekrarlanabilir). Etiket `v0.2.0`, GitHub release:
+10 jar + `SHA256SUMS.txt`, Türkçe not (sürüm tablosu) + İngilizce özet + Claude Code notu. Oturumsuz geri indirilen
+10 jar `shasum -a 256 -c` ile doğrulandı (10/10 OK); README (TR+EN) bağlantıları oturumsuz 16/16 → 200.
+**Sıradaki:** ObjectShare (§11.6), ayrı iş; önce Ekranda Envanter v0.3.0, onayla.
