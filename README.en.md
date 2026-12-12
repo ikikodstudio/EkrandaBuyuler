@@ -20,8 +20,8 @@ the screen looks exactly like the vanilla game.
   Single-level enchantments (e.g. Mending) keep the plain color.
 - The number of lines is limited (default 5). Whatever doesn't fit is shown as "+K more" on the last line
   (that line counts towards the limit). At least one enchantment is always shown; the list is never just "+K more".
-- On small screens the list stays below the crosshair; if it would overlap the heart, armor or air rows it moves
-  above them. It also stays below the large attack indicator shown while looking at a mob.
+- On small screens the list stays below the crosshair; if it would overlap the heart, armor or air rows (or the
+  mount's health while riding) it moves above them. It also stays below the large attack indicator shown while looking at a mob.
 - While the action bar shows a message (e.g. "Press Left Shift to Dismount" after mounting a horse), the list moves
   above it and goes back once the message is gone.
 - If an item's tooltip hides its enchantments (e.g. reward items in custom maps), no list is shown.

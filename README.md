@@ -17,8 +17,8 @@ görüntüsüyle aynıdır.
   Tek seviyeli büyüler (ör. Onarım) sade renkte kalır.
 - Satır sayısı sınırlıdır (varsayılan 5). Sığmayanlar son satırda "+K daha" olarak yazılır (bu satır da sayıya dahil).
   En az bir büyü her zaman görünür; yalnızca "+K daha"dan oluşan bir liste olmaz.
-- Ekran küçükse liste nişangâhın altında durur; kalp, zırh ve nefes sıralarının üstüne biner gibi olursa onların
-  üstüne kalkar. Canlıya bakarken çıkan büyük saldırı göstergesinin de altında kalır.
+- Ekran küçükse liste nişangâhın altında durur; kalp, zırh ve nefes sıralarının (ata binerken binek canının da)
+  üstüne biner gibi olursa onların üstüne kalkar. Canlıya bakarken çıkan büyük saldırı göstergesinin de altında kalır.
 - Eylem çubuğunda bir yazı varken (ör. ata binince çıkan "İnmek için Sol Shift tuşuna basın") liste yazının üstüne
   kalkar; yazı kaybolunca yerine döner.
 - Eşyanın ipucunda büyüler gizlenmişse (ör. haritalardaki ödül eşyaları) liste gösterilmez.
