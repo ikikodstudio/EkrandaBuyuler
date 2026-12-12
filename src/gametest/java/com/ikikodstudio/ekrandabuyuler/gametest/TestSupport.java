@@ -1,5 +1,6 @@
 package com.ikikodstudio.ekrandabuyuler.gametest;
 
+import com.ikikodstudio.ekrandabuyuler.gametest.compat.TestCompat;
 import com.ikikodstudio.ekrandabuyuler.hud.EnchantmentHud;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
@@ -9,27 +10,28 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.Minecraft;
 
-/** Oyun testlerinin ortak yardımcıları ve örnek eşyalar (26.2; sürüm farkları v0.2'de gametest/compat/ içine). */
+/** Oyun testlerinin ortak yardımcıları ve örnek eşyalar (sürüm farkları gametest/compat/TestCompat içinde). */
 final class TestSupport {
     private TestSupport() {}
 
     /** 3 büyü: Keskinlik V (en yüksek → altın), Kırılmazlık II (sade), Onarım (tek seviyeli → sade). */
-    static final String SWORD_3 = "minecraft:diamond_sword[minecraft:enchantments={"
-            + "\"minecraft:sharpness\":5,\"minecraft:unbreaking\":2,\"minecraft:mending\":1}]";
+    static final String SWORD_3 = TestCompat.enchanted("minecraft:diamond_sword",
+            "\"minecraft:sharpness\":5,\"minecraft:unbreaking\":2,\"minecraft:mending\":1");
     /** 7 büyü (biri lanet): N=5 → lanet en üstte + 3 büyü + "+3 daha". */
-    static final String SWORD_7 = "minecraft:diamond_sword[minecraft:enchantments={"
-            + "\"minecraft:sharpness\":4,\"minecraft:unbreaking\":3,\"minecraft:mending\":1,\"minecraft:looting\":3,"
-            + "\"minecraft:fire_aspect\":2,\"minecraft:knockback\":1,\"minecraft:vanishing_curse\":1}]";
+    static final String SWORD_7 = TestCompat.enchanted("minecraft:diamond_sword",
+            "\"minecraft:sharpness\":4,\"minecraft:unbreaking\":3,\"minecraft:mending\":1,\"minecraft:looting\":3,"
+            + "\"minecraft:fire_aspect\":2,\"minecraft:knockback\":1,\"minecraft:vanishing_curse\":1");
     /** Büyülü kitap: saklanan büyüler. */
-    static final String BOOK = "minecraft:enchanted_book[minecraft:stored_enchantments={"
-            + "\"minecraft:efficiency\":5,\"minecraft:fortune\":3,\"minecraft:unbreaking\":3}]";
+    static final String BOOK_LEVELS = "\"minecraft:efficiency\":5,\"minecraft:fortune\":3,\"minecraft:unbreaking\":3";
+    static final String BOOK = TestCompat.book(BOOK_LEVELS);
+    /** Saklanan büyüleri ipucunda gizli kitap: liste görünmemeli. */
+    static final String BOOK_HIDDEN = TestCompat.hiddenStoredBook(BOOK_LEVELS);
+    /** Başka bir ipucu parçası gizli kitap: saklanan büyüler görünmeli (vanilya ipucuyla aynı). */
+    static final String BOOK_OTHER_HIDDEN = TestCompat.otherHiddenBook(BOOK_LEVELS);
     /** Büyüleri ipucunda gizlenmiş kılıç: liste görünmemeli. */
-    static final String HIDDEN = "minecraft:diamond_sword[minecraft:enchantments={"
-            + "\"minecraft:sharpness\":5,\"minecraft:unbreaking\":3},"
-            + "minecraft:tooltip_display={hidden_components:[\"minecraft:enchantments\"]}]";
+    static final String HIDDEN = TestCompat.hiddenEnchantmentsSword("\"minecraft:sharpness\":5,\"minecraft:unbreaking\":3");
     /** Tüm ipucu gizli (hide_tooltip) büyülü kılıç. */
-    static final String HIDE_ALL = "minecraft:diamond_sword[minecraft:enchantments={\"minecraft:sharpness\":5},"
-            + "minecraft:tooltip_display={hide_tooltip:true}]";
+    static final String HIDE_ALL = TestCompat.hideTooltipSword("\"minecraft:sharpness\":5");
     /** Büyüsüz eşya. */
     static final String PLAIN = "minecraft:diamond_pickaxe";
 
@@ -37,7 +39,7 @@ final class TestSupport {
         world.getServer().runCommand("time set noon");
         world.getServer().runCommand("weather clear");
         world.getServer().runCommand("gamemode survival @a");
-        world.getConnection().waitForChunksRender();
+        TestCompat.waitForChunksRender(world);
         context.waitTicks(20);
     }
 
@@ -53,14 +55,13 @@ final class TestSupport {
         });
         context.waitFor(mc -> reload.isDone());
         // Yükleme ekranı (Mojang) kendi kendine solarak kapanır; görüntüye girmesin
-        context.waitFor(mc -> mc.gui.overlay() == null);
+        context.waitFor(TestCompat::noOverlay);
         context.waitTicks(2);
     }
 
     /** Bildirimleri ve sohbeti temizler (komut çıktısı görüntüyü kapatmasın). Tik ilerletmez. */
     static void clearToastsAndChat(Minecraft mc) {
-        mc.gui.toastManager().clear();
-        mc.gui.hud.getChat().clearMessages(false);
+        TestCompat.clearToastsAndChat(mc);
     }
 
     /** Görüntü çeker; tik ilerletmez (solma karesi tam istenen tikte çekilsin). */

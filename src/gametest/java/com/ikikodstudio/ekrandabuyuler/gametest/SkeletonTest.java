@@ -1,6 +1,7 @@
 package com.ikikodstudio.ekrandabuyuler.gametest;
 
 import com.ikikodstudio.ekrandabuyuler.EkrandaBuyuler;
+import com.ikikodstudio.ekrandabuyuler.gametest.compat.TestCompat;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -22,8 +23,7 @@ public final class SkeletonTest implements FabricClientGameTest {
             TestServerContext server = world.getServer();
             server.runCommand("time set noon");
             server.runCommand("weather clear");
-            // 26.2: Fabric oyun testi API'si getConnection() (sürüm farkları v0.2'de gametest/compat/ içine)
-            world.getConnection().waitForChunksRender();
+            TestCompat.waitForChunksRender(world);
             context.waitTicks(20);
             context.takeScreenshot(TestScreenshotOptions.of("00-iskelet").disableCounterPrefix());
         }

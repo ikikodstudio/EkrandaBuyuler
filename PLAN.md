@@ -733,4 +733,31 @@ Ek kurallar:
 
 ### 11.13 İlerleme ve plan dışı notlar
 
-(Aşama bitince buraya yazılır.)
+**0. aşama ✅ (2026-12-12):** 11 düğüm, `stonecutter.properties.toml` (düğüm başına Mod Menu, `test.max_*`,
+`test.ee_title`), `-max` düğümü (Mod Menu sürümü `-Pekranda.maxModMenu` ile), mixin şablonu (liste 1.21.6+'da boş),
+`test.sh` (ortak `oyun_testi`, `gametest-max <düğüm> [birlikte|modmenu]`, her düğümde birlikte, `tum-surumler`,
+pencere odağı izleyicisi), CLAUDE.md. Etkin Stonecutter sürümü hep 26.2 kalır; diğer düğümler Stonecutter'ın
+ürettiği kaynaklardan derlenir (koşullu kod 26.2 biçiminde yazılır).
+- Mod Menu (Modrinth'te sürüm başına en yeni kararlı): 11.0.5, 12.0.1, 13.0.4, 14.0.2, 15.0.2, 16.0.1, 17.0.1, 18.0.2,
+  20.0.5, 21.0.3. **Plan dışı:** 26.4 için kararlı Mod Menu yok, yalnızca derleme/test için `22.0.0-rc.1`.
+- Odak izleyicisi: ön plandaki uygulamanın süreci komut satırında `-Dfabric.client.gametest` taşıyorsa kaydedilir.
+- Ortak test değişiklikleri (bütün düğümler): `gametest/compat/TestCompat` (eşya tanımları, sayaç alanı, bildirim/
+  sohbet, pencere ipuçları), `FakePanels` (sahte panel → en az bir büyü, 17), binek canı (09), büyüsüz eşyada mod
+  açık/kapalı adın çevresi piksel piksel aynı (05b), saklanan büyüleri gizli kitap / başka parçası gizli kitap (05c),
+  kancanın gerçekten çizdiği denetimi. **h senaryosu eklenmedi:** birlikte testindeki g (panel adın hizasında →
+  1 büyü + "+K daha") aynı kuralı zaten denetliyor.
+
+**26.4 ✅ (2026-12-12):**
+- Kod: `HudElement` sarmalayıcısı `update(delta)`'yı vanilyaya iletir, çizim `extractRenderState(g)`; tuş okuma
+  26.3+ `InputConstants.isKeyDown(tuş)`, Cmd = `KEY_LGUI/RGUI` (önceden `KEY_LSUPER/RSUPER`).
+- Vanilya karşılaştırması (bytecode, 26.2 ↔ 26.4): kalp/zırh/kabarcık/yiyecek/binek canı, ad çizimi ve sayaç kuralı
+  aynı (26.4'te yalnızca can yanıp sönme hesabı `update`'e taşınmış; konumu etkilemiyor). Anlatıcı kısayolu ve
+  F3 işleyişi aynı yapıda. → `core/` değişmedi.
+- Pencere odağı (SDL): `SDL_HINT_MAC_BACKGROUND_APP=1` + `SDL_HINT_WINDOW_ACTIVATE_WHEN_SHOWN=0` ön başlatmada
+  **tuttu**; GLFW sınıf yolunda yok, GLFW çağrıları `TestCompat` içinde yalnızca < 26.3.
+- Sonuç: `check` 73 JUnit ✔; `gametest` ✔ (sayaç 331 tik 0 fark, 21 görüntü); `gametest-birlikte` ✔
+  (EE `0.2.0+mc26.4`, a–g + bozuk okuyucu); `gametest-modmenu` ✔; pencere hiçbirinde öne gelmedi.
+- Not (v0.1'den beri, plan dışı, karar kullanıcıda): liste yukarı uzadığı için eylem çubuğu yazısıyla (ör. "İnmek
+  için Sol Shift…", h−68) çakışabilir. Vanilya adı tek satırken çakışmaz. Testte yazının geçmesi bekleniyor.
+- Not: Mod Menu yüklü testte Mod Menu'nün kendi güncelleme denetimi Modrinth'e istek atıyor (yalnızca
+  `gametest-modmenu`; kişisel bilgi yok).

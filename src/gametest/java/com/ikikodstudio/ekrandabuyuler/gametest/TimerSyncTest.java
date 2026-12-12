@@ -6,18 +6,18 @@ import static com.ikikodstudio.ekrandabuyuler.gametest.TestSupport.hotbar;
 import com.ikikodstudio.ekrandabuyuler.EkrandaBuyuler;
 import com.ikikodstudio.ekrandabuyuler.hud.EnchantmentHud;
 import com.mojang.blaze3d.platform.InputConstants;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Hud;
+import com.ikikodstudio.ekrandabuyuler.compat.McCompat;
+import com.ikikodstudio.ekrandabuyuler.gametest.compat.TestCompat;
 import net.minecraft.client.gui.screens.PauseScreen;
 
 /**
- * Bizim zamanlayıcı (core/HighlightTimer) her tikte vanilyanın özel alanıyla (Hud.toolHighlightTimer) aynı mı?
+ * Bizim zamanlayıcı (core/HighlightTimer) her tikte vanilyanın özel alanıyla (26.2+ Hud, önceden Gui: toolHighlightTimer) aynı mı?
  * Alan yalnızca bu testte, yansıma ile okunur; modun kendisi okumaz (mixin yok).
  */
 public final class TimerSyncTest implements FabricClientGameTest {
@@ -51,25 +51,25 @@ public final class TimerSyncTest implements FabricClientGameTest {
             // Elde tutulan eşyanın adı değişiyor (sunucu yığını değiştirir)
             press(context, InputConstants.KEY_1);
             compare(context, "kılıç", 10);
-            world.getServer().runCommand("item replace entity @a hotbar.0 with minecraft:diamond_sword"
-                    + "[minecraft:custom_name={text:\"Ejderha Disi\"},minecraft:enchantments={\"minecraft:sharpness\":5}]");
+            world.getServer().runCommand("item replace entity @a hotbar.0 with " + TestCompat.enchanted(
+                    "minecraft:diamond_sword", "\"minecraft:sharpness\":5", TestCompat.customName("Ejderha Disi")));
             compare(context, "ad değişti", 15);
             // Aynı ad, hasar değişti → vanilya sıfırlamaz
-            world.getServer().runCommand("item replace entity @a hotbar.0 with minecraft:diamond_sword"
-                    + "[minecraft:custom_name={text:\"Ejderha Disi\"},minecraft:damage=200]");
+            world.getServer().runCommand("item replace entity @a hotbar.0 with minecraft:diamond_sword["
+                    + TestCompat.customName("Ejderha Disi") + ",minecraft:damage=200]");
             compare(context, "hasar değişti", 10);
 
             // Duraklatma: iki zamanlayıcı da durmalı
             press(context, InputConstants.KEY_2);
             compare(context, "kitap", 5);
-            context.runOnClient(mc -> mc.gui.setScreen(new PauseScreen(true)));
+            context.runOnClient(mc -> McCompat.setScreen(mc, new PauseScreen(true)));
             compare(context, "duraklatma ekranı açıldı", 1); // duraklatma bayrağı bir sonraki karede güncellenir
             check(context.computeOnClient(Minecraft::isPaused), "duraklatma ekranında oyun duraklatılmış olmalı");
             int before = context.computeOnClient(mc -> EnchantmentHud.INSTANCE.timerTicks());
             compare(context, "duraklatılmış", 20);
             check(context.computeOnClient(mc -> EnchantmentHud.INSTANCE.timerTicks()) == before,
                     "duraklatılmışken zamanlayıcı ilerlememeli");
-            context.runOnClient(mc -> mc.gui.setScreen(null));
+            context.runOnClient(mc -> McCompat.setScreen(mc, null));
             compare(context, "devam", 40);
 
             // Bildirim süresi ayarı (Erişilebilirlik): ×2,5
@@ -97,23 +97,9 @@ public final class TimerSyncTest implements FabricClientGameTest {
     private void compare(ClientGameTestContext context, String step, int ticks) {
         for (int i = 0; i < ticks; i++) {
             context.waitTick();
-            int[] v = context.computeOnClient(mc -> new int[] {vanillaTimer(mc), EnchantmentHud.INSTANCE.timerTicks()});
+            int[] v = context.computeOnClient(mc -> new int[] {TestCompat.vanillaHighlightTimer(mc), EnchantmentHud.INSTANCE.timerTicks()});
             compared++;
             if (v[0] != v[1]) mismatches.add(step + " #" + i + ": vanilya=" + v[0] + " bizim=" + v[1]);
-        }
-    }
-
-    private static Field timerField;
-
-    private static int vanillaTimer(Minecraft mc) {
-        try {
-            if (timerField == null) {
-                timerField = Hud.class.getDeclaredField("toolHighlightTimer");
-                timerField.setAccessible(true);
-            }
-            return timerField.getInt(mc.gui.hud);
-        } catch (ReflectiveOperationException e) {
-            throw new AssertionError("vanilya zamanlayıcısı okunamadı", e);
         }
     }
 }

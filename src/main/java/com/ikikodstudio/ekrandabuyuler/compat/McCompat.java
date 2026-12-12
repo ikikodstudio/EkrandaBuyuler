@@ -42,11 +42,18 @@ public final class McCompat {
      * B'nin normal tıklamasını iptal etmez; bu yüzden bu tuşlar basılıyken B yok sayılır. Ctrl her sistemde sayılır.
      */
     public static boolean isNarratorModifierDown(Minecraft mc) {
+        // 26.3: SDL — isKeyDown(tuş) (pencere parametresi yok), Super tuşları KEY_LGUI/KEY_RGUI adını aldı
+        //? if >=26.3 {
+        /*boolean ctrl = InputConstants.isKeyDown(InputConstants.KEY_LCONTROL) || InputConstants.isKeyDown(InputConstants.KEY_RCONTROL);
+        boolean cmd = InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY
+                && (InputConstants.isKeyDown(InputConstants.KEY_LGUI) || InputConstants.isKeyDown(InputConstants.KEY_RGUI));
+        *///?} else {
         Window w = mc.getWindow();
         boolean ctrl = InputConstants.isKeyDown(w, InputConstants.KEY_LCONTROL) || InputConstants.isKeyDown(w, InputConstants.KEY_RCONTROL);
-        // 26.2: InputQuirks — macOS'ta düzenleme kısayolları Cmd ile
+        // 1.21.9: InputQuirks — macOS'ta düzenleme kısayolları Cmd ile
         boolean cmd = InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY
                 && (InputConstants.isKeyDown(w, InputConstants.KEY_LSUPER) || InputConstants.isKeyDown(w, InputConstants.KEY_RSUPER));
+        //?}
         return ctrl || cmd;
     }
 

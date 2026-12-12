@@ -9,6 +9,7 @@ import com.ikikodstudio.ekrandabuyuler.config.ConfigStore;
 import com.ikikodstudio.ekrandabuyuler.core.ColorPalette;
 import com.ikikodstudio.ekrandabuyuler.core.ColorRule;
 import com.ikikodstudio.ekrandabuyuler.core.ModSettings;
+import com.ikikodstudio.ekrandabuyuler.gametest.compat.TestCompat;
 import com.ikikodstudio.ekrandabuyuler.hud.EnchantmentHud;
 import com.ikikodstudio.ekrandabuyuler.input.ModKeys;
 import com.ikikodstudio.ekrandabuyuler.screen.SettingsScreen;
@@ -58,8 +59,8 @@ public final class SettingsScreenTest implements FabricClientGameTest {
     private void keyChecks(ClientGameTestContext context) {
         check(context.computeOnClient(mc -> ModKeys.openSettings().getDefaultKey().getValue() == InputConstants.KEY_B),
                 "varsayılan tuş B olmalı");
-        for (int modifier : new int[] {InputConstants.KEY_LCONTROL, InputConstants.KEY_LSUPER}) {
-            boolean macCmd = modifier == InputConstants.KEY_LSUPER;
+        for (int modifier : new int[] {InputConstants.KEY_LCONTROL, TestCompat.KEY_CMD}) {
+            boolean macCmd = modifier == TestCompat.KEY_CMD;
             context.getInput().holdKey(modifier);
             context.waitTick();
             context.getInput().pressKey(InputConstants.KEY_B);

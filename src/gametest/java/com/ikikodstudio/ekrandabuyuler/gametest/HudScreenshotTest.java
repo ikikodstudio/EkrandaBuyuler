@@ -11,14 +11,22 @@ import static com.ikikodstudio.ekrandabuyuler.gametest.TestSupport.texts;
 
 import com.ikikodstudio.ekrandabuyuler.EkrandaBuyuler;
 import com.ikikodstudio.ekrandabuyuler.compat.HudState;
+import com.ikikodstudio.ekrandabuyuler.compat.InventoryModPanels;
 import com.ikikodstudio.ekrandabuyuler.core.ColorRule;
 import com.ikikodstudio.ekrandabuyuler.core.HighlightTimer;
 import com.ikikodstudio.ekrandabuyuler.core.StatusBars;
+import com.ikikodstudio.ekrandabuyuler.gametest.compat.TestCompat;
 import com.ikikodstudio.ekrandabuyuler.hud.EnchantmentHud;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
 import java.util.List;
+import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -27,9 +35,11 @@ import net.minecraft.world.entity.LivingEntity;
  * Pencere 1920×1080 (otomatik GUI ölçeği 4 → arayüz 480×270, en yaygın kurulum). 854×480'de (427×240) nişangâh
  * sınırı yüzünden en fazla 4 satır sığar; onun için ayrı kare (03b).
  * Kısayol: 1 = 3 büyülü kılıç, 2 = 7 büyülü kılıç, 3 = büyülü kitap, 4 = gizli büyüler, 5 = tüm ipucu gizli,
- * 6 = büyüsüz kazma, 9 = boş.
+ * 6 = büyüsüz kazma, 7 = saklanan büyüleri gizli kitap, 8 = başka parçası gizli kitap, 9 = boş.
  * 5. adım: kalabalık durum çubukları (08) ve büyük saldırı göstergesi (16). Ekranda Envanter yüklüyken atlanır
  * (tavan farklı; o durumu BirlikteTest denetler).
+ * v0.2 (her sürümde): binek canı (09), sahte panelle en az bir büyü (17), büyüsüz eşyada mod açık/kapalı görüntü
+ * aynı (05b), gizli/görünür kitap.
  */
 public final class HudScreenshotTest implements FabricClientGameTest {
     @Override
@@ -45,6 +55,8 @@ public final class HudScreenshotTest implements FabricClientGameTest {
             hotbar(world, 3, TestSupport.HIDDEN);
             hotbar(world, 4, TestSupport.HIDE_ALL);
             hotbar(world, 5, TestSupport.PLAIN);
+            hotbar(world, 6, TestSupport.BOOK_HIDDEN);
+            hotbar(world, 7, TestSupport.BOOK_OTHER_HIDDEN);
             context.waitTicks(2);
 
             // 1. Hayatta kalma: 3 büyülü kılıç
@@ -57,6 +69,8 @@ public final class HudScreenshotTest implements FabricClientGameTest {
                     "Kırılmazlık II ve Onarım sade renkte olmalı");
             check(lines.get(2).text().getString().equals("Onarım"), "tek seviyeli büyüde seviye yazılmamalı: " + texts(lines));
             screenshot(context, "01-hayatta-kalma-3-buyu");
+            // Kanca çalışıyor: vanilya ad öğesi sarmalayıcısı (1.21.6+ Fabric, öncesinde mixin) gerçekten çizdi
+            check(lastLayout(context).lines().size() == 3, "çizilen karede 3 satır olmalı (kanca çağrılmadı mı?)");
 
             // 2. Yaratıcı: ad ve liste 14 px aşağıda (can/açlık yok)
             world.getServer().runCommand("gamemode creative @a");
@@ -98,6 +112,14 @@ public final class HudScreenshotTest implements FabricClientGameTest {
             check(lines(context).isEmpty(), "tüm ipucu gizliyken liste olmamalı");
             select(context, 5);
             check(lines(context).isEmpty(), "büyüsüz eşyada liste olmamalı");
+            plainIsVanilla(context);
+
+            // Kitap: saklanan büyüler gizli → liste yok; başka bir ipucu parçası gizli → liste var (vanilya ipucuyla aynı)
+            select(context, 6);
+            check(lines(context).isEmpty(), "saklanan büyüleri gizli kitapta liste olmamalı: " + texts(lines(context)));
+            select(context, 7);
+            check(lines(context).size() == 3, "başka parçası gizli kitapta 3 satır olmalı: " + texts(lines(context)));
+            screenshot(context, "05c-kitap-baska-parca-gizli");
 
             // Liste kapalıyken satır yok
             context.runOnClient(mc -> EkrandaBuyuler.settings().enabled = false);
@@ -115,6 +137,9 @@ public final class HudScreenshotTest implements FabricClientGameTest {
             check(lines(context).size() == 2 && lines(context).get(1).text().getString().equals("+2 daha"),
                     "N=1'de 3 büyülü kılıç: 1 büyü + \"+2 daha\": " + texts(lines(context)));
             context.runOnClient(mc -> EkrandaBuyuler.settings().maxLines = 5);
+
+            // 17. Yer hiç yokken (sahte panel adın hemen üstüne kadar) yine en az bir büyü: lanet + "+6 daha"
+            atLeastOne(context);
 
             // 6. Solma: zamanlayıcı 5'teyken saydamlık 128 (yarı saydam)
             select(context, 0);
@@ -134,6 +159,9 @@ public final class HudScreenshotTest implements FabricClientGameTest {
             // 16. Canlıya bakarken tam şarjda büyük (16×16) saldırı göstergesi: blok onun altında kalır
             setWindow(context, 1920, 1080, 0);
             bigAttackIndicator(context, world);
+
+            // 9. Binek canı: 30 kalplik at → sağ sütunda 3 sıra; blok onların üstüne kalkar
+            vehicleHealth(context, world);
 
             // 8. Kalabalık durum çubukları: tam elmas zırh, su altında (kabarcıklar), emilimle 2 sıra sarı kalp
             crowdedStatusBars(context, world);
@@ -199,5 +227,94 @@ public final class HudScreenshotTest implements FabricClientGameTest {
                 "sol sütun h−67 (zırh), sağ sütun h−49 (kabarcık) olmalı: " + tops[0] + ", " + tops[1]);
         check(layout.bottom() <= Math.min(tops[0], tops[1]),
                 "blok (alt " + layout.bottom() + ") durum çubuklarının (" + tops[0] + ", " + tops[1] + ") üstünde kalmalı");
+    }
+
+    /** Büyüsüz eşyada mod açık ve kapalıyken adın çevresi piksel piksel aynı (vanilya davranışı bozulmuyor). */
+    private static void plainIsVanilla(ClientGameTestContext context) {
+        select(context, 5);
+        Path on = context.takeScreenshot(TestCompat.withFixedPartialTick(
+                TestScreenshotOptions.of("05b-buyusuz-mod-acik").disableCounterPrefix()));
+        context.runOnClient(mc -> EkrandaBuyuler.settings().enabled = false);
+        Path off = context.takeScreenshot(TestCompat.withFixedPartialTick(
+                TestScreenshotOptions.of("05b-buyusuz-mod-kapali").disableCounterPrefix()));
+        context.runOnClient(mc -> EkrandaBuyuler.settings().enabled = true);
+        int[] area = context.computeOnClient(mc -> {
+            int h = mc.getWindow().getGuiScaledHeight();
+            int scale = mc.getWindow().getScreenHeight() / h;
+            int nameY = EnchantmentHud.nameY(mc, h);
+            return new int[] {(nameY - 4) * scale, (nameY + 13) * scale};
+        });
+        int diff = differentPixels(on, off, area[0], area[1]);
+        check(diff == 0, "büyüsüz eşyada adın çevresinde mod açık/kapalı " + diff + " piksel farklı");
+    }
+
+    private static int differentPixels(Path a, Path b, int y0, int y1) {
+        try {
+            BufferedImage ia = ImageIO.read(a.toFile()), ib = ImageIO.read(b.toFile());
+            check(ia.getWidth() == ib.getWidth() && ia.getHeight() == ib.getHeight(), "görüntü boyutları farklı");
+            int n = 0;
+            for (int y = Math.max(0, y0); y < Math.min(ia.getHeight(), y1); y++) {
+                for (int x = 0; x < ia.getWidth(); x++) {
+                    if (ia.getRGB(x, y) != ib.getRGB(x, y)) n++;
+                }
+            }
+            return n;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Sahte panel (gametest/FakePanels) listeye hiç yer bırakmaz: yine de 1 büyü + "+K daha". */
+    private static void atLeastOne(ClientGameTestContext context) {
+        InventoryModPanels fake = InventoryModPanels.of(FakePanels.class.getName(), "HUD", "lastRects", msg -> {
+            throw new AssertionError("sahte panel okunamadı: " + msg);
+        });
+        context.runOnClient(mc -> EnchantmentHud.INSTANCE.setOtherPanels(fake));
+        select(context, 1);
+        List<EnchantmentHud.Line> lines = lines(context);
+        check(lines.size() == 2 && lines.get(0).kind() == ColorRule.CURSE
+                && lines.get(1).text().getString().equals("+6 daha"),
+                "yer yokken 1 büyü (lanet) + \"+6 daha\" olmalı: " + texts(lines));
+        screenshot(context, "17-en-az-bir-buyu");
+        check(lastLayout(context).lines().size() == 2, "çizilen karede de 2 satır olmalı");
+        context.runOnClient(mc -> EnchantmentHud.INSTANCE.setOtherPanels(InventoryModPanels.NONE));
+    }
+
+    /**
+     * Ata binilmiş (en çok can 60 → 30 kalp, sağ sütunda yiyecek yerine 3 sıra binek canı): sağ sütunun üstü h−59,
+     * blok onun üstünde kalır.
+     */
+    private static void vehicleHealth(ClientGameTestContext context, TestSingleplayerContext world) {
+        var server = world.getServer();
+        server.runCommand("execute at @a run summon minecraft:horse ~ ~ ~3 "
+                + "{Tame:1b,NoAI:1b,Silent:1b,Invulnerable:1b,Tags:[\"binek\"]}");
+        server.runCommand("attribute @e[tag=binek,limit=1] " + TestCompat.MAX_HEALTH_ATTRIBUTE + " base set 60");
+        server.runCommand("data merge entity @e[tag=binek,limit=1] {Health:60f}");
+        // At görünmez: birinci şahısta boynu ekranın ortasını kapatmasın
+        server.runCommand("effect give @e[tag=binek] minecraft:invisibility infinite 0 true");
+        server.runCommand("ride @p mount @e[tag=binek,limit=1]");
+        context.waitFor(mc -> mc.player.getVehicle() instanceof LivingEntity v && v.getHealth() >= 60f);
+        // Vanilyanın "İnmek için … basın" eylem çubuğu yazısı (60 tik) kaybolsun; görüntüyü kapatmasın
+        context.waitTicks(65);
+        select(context, 1);
+        List<EnchantmentHud.Line> lines = lines(context);
+        screenshot(context, "09-binek-cani");
+        EnchantmentHud.Layout layout = lastLayout(context);
+        int[] t = context.computeOnClient(mc -> {
+            int h = mc.getWindow().getGuiScaledHeight();
+            StatusBars bars = HudState.statusBars(mc);
+            return new int[] {bars.vehicleHearts(), bars.rightTop(h), bars.leftTop(h), h};
+        });
+        EkrandaBuyuler.LOGGER.info("[binek] kalp {}, sağ sütun üstü h−{}, sol h−{}, blok {}–{}, satır {}",
+                t[0], t[3] - t[1], t[3] - t[2], layout.top(), layout.bottom(), texts(lines));
+        check(t[0] == 30, "binek canı 30 kalp olmalı: " + t[0]);
+        check(t[1] == t[3] - 59, "sağ sütun (3 sıra binek canı) h−59 olmalı: h−" + (t[3] - t[1]));
+        check(!lines.isEmpty() && lines.get(0).kind() == ColorRule.CURSE, "binekte de liste olmalı, lanet üstte: " + texts(lines));
+        check(layout.bottom() <= t[1], "blok (alt " + layout.bottom() + ") binek canının (" + t[1] + ") üstünde kalmalı");
+        server.runCommand("ride @p dismount");
+        server.runCommand("kill @e[tag=binek]");
+        // Atın düşürdüğü deri toplanmasın (9. yuva testlerde "boş el")
+        server.runCommand("kill @e[type=minecraft:item]");
+        context.waitTicks(2);
     }
 }
