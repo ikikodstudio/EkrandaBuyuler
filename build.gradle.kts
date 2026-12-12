@@ -24,8 +24,10 @@ if (maxOf != null) {
 val modMenuVersion: String = if (maxOf == null) nodeProp("deps.modmenu")
     else providers.gradleProperty("ekranda.maxModMenu").get()
 
-// 1.21–1.21.5'te listelenen mixin'ler (compat/mixin/; dosyalar diğer sürümlerde tümüyle yorum satırı)
-val mixinClasses = listOf<String>()
+// compat/mixin/: eylem çubuğu yazısının salt okunur accessor'ı her sürümde; 1.21–1.21.5'te ayrıca eşya adı sarmalayıcısı
+// (o sürümlerde Fabric'te ayrı HUD parçası yok; dosya diğer sürümlerde tümüyle yorum satırı)
+val mixinClasses = listOf("OverlayMessageAccessor") +
+    (if (sc.current.parsed < "1.21.6") listOf<String>() else listOf())
 
 // Sürüme özel derleme farkları (yalnızca bu dosyada ve compat/ + fabric/ paketlerinde)
 val requiredJava: JavaVersion = when {
@@ -135,9 +137,7 @@ tasks {
             "minecraft" to nodeProp("mod.mc_compat"),
             "loader" to nodeProp("deps.fabric_loader_min"),
             "java" to requiredJava.majorVersion,
-            // Mixin yalnızca 1.21–1.21.5'te (compat/mixin/: eşya adı HUD parçası Fabric'te 1.21.6'da geldi);
-            // diğer sürümlerde liste boş
-            "mixins" to if (sc.current.parsed < "1.21.6") mixinClasses.joinToString(", ") { "\"$it\"" } else "",
+            "mixins" to mixinClasses.joinToString(", ") { "\"$it\"" },
         )
         inputs.properties(props)
         filesMatching(listOf("fabric.mod.json", "ekrandabuyuler.mixins.json")) { expand(props) }

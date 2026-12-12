@@ -22,7 +22,8 @@ import net.minecraft.world.level.GameType;
 /**
  * Eşya adının altındaki büyü listesi. Vanilya adı (oyunun kendi koduyla) satır sayısı kadar yukarı kaydırılır,
  * büyüler adın altına, adın eski yerine doğru çizilir: blok alttan vanilya adının yerine dayanır, yukarı büyür.
- * Kalp/zırh ya da kabarcık sırası adın hizasına çıkmışsa blok onların üstüne kalkar (core/StatusBars); yukarıda
+ * Kalp/zırh ya da kabarcık sırası adın hizasına çıkmışsa ya da eylem çubuğu yazısı görünüyorsa blok onların üstüne
+ * kalkar (core/StatusBars, core/ActionBar); yukarıda
  * nişangâh ve saldırı göstergesinin (core/CrosshairClearance) ve Ekranda Envanter'in gerçekten çizilen panel
  * alanlarının (compat/InventoryModPanels) altında durur (core/BlockFit). Yer olmasa da en az bir büyü gösterilir.
  * Zamanlama ve saydamlık vanilya adınınkiyle aynıdır (core/HighlightTimer).
@@ -134,6 +135,8 @@ public final class EnchantmentHud {
 
         int left = (w - width) / 2;
         List<BlockFit.Box> obstacles = new ArrayList<>(HudState.statusBars(mc).columns(w, h));
+        BlockFit.Box actionBar = HudState.actionBar(mc, w, h);
+        if (actionBar != null) obstacles.add(actionBar);
         obstacles.addAll(otherPanels.boxes(mc));
         int ceiling = h / 2 + CrosshairClearance.margin(HudState.indicatorMode(mc), HudState.fullAttackIndicator(mc));
         BlockFit.Result fit = BlockFit.place(nameY(mc, h), ceiling, left, left + width, obstacles, LINE_HEIGHT);

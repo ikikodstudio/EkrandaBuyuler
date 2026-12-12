@@ -759,5 +759,11 @@ pencere odağı izleyicisi), CLAUDE.md. Etkin Stonecutter sürümü hep 26.2 kal
   (EE `0.2.0+mc26.4`, a–g + bozuk okuyucu); `gametest-modmenu` ✔; pencere hiçbirinde öne gelmedi.
 - Not (v0.1'den beri, plan dışı, karar kullanıcıda): liste yukarı uzadığı için eylem çubuğu yazısıyla (ör. "İnmek
   için Sol Shift…", h−68) çakışabilir. Vanilya adı tek satırken çakışmaz. Testte yazının geçmesi bekleniyor.
+- **Kullanıcı kararı (26.4 onayıyla, 2026-12-12): eylem çubuğu yazısı engeldir.** Görünürken liste onun üstüne
+  kalkar, "en az 1 büyü" geçerli, yazı kaybolunca yerine döner; bütün sürümlerde. `core/ActionBar` (vanilya yeri
+  1.21 → 26.4 aynı: h−68, yazı −4, arka plan 2 px; engel durum çubukları gibi ekranın altına kadar), `ActionBarTest`
+  (6 JUnit), oyun testi 18 (ata binince çıkan yazı + 7 büyülü kılıç; yazı kaybolunca 09'da normal yer).
+  Okuma: salt okunur `compat/mixin/OverlayMessageAccessor` (alanlar özel; 1.21.x'te adlar karartılmış, Fabric'te
+  olay yok) → **plan dışı:** artık her sürümde bir mixin var (yalnızca okuma; CLAUDE.md kural 9 güncellendi).
 - Not: Mod Menu yüklü testte Mod Menu'nün kendi güncelleme denetimi Modrinth'e istek atıyor (yalnızca
   `gametest-modmenu`; kişisel bilgi yok).

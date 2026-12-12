@@ -33,9 +33,10 @@ yapısı, betikleri ve kodu kopyalanabilir.
 7. Plan dışı büyük değişikliği ve yeni ayarı önce sor. Aşamalar PLAN.md §7'de.
 8. **Depo dosyalarına mutlak yol ya da kişisel bilgi yazma** (kullanıcı klasörü yolu, kullanıcı adı, gerçek ad, e-posta,
    token/anahtar). Depo köküne göreli yol (`dist/…`, `../EkrandaEnvanter`) ya da `~/…` kullan. `./test.sh` denetler.
-9. **Mixin en az:** 1.21.6+'da mixin yok (Fabric `HudElementRegistry.replaceElement` + kendi zamanlayıcımız).
-   1.21–1.21.5'te eşya adı HUD parçası Fabric'te olmadığı için tek küçük mixin (`compat/mixin/`, `@WrapOperation`;
-   `build.gradle.kts` → `mixinClasses`, yalnızca 1.21.6 öncesi jar'larda listelenir). Başka mixin gerekirse yalnızca
+9. **Mixin en az:** eşya adı Fabric `HudElementRegistry.replaceElement` ile sarılır (1.21.6+) + kendi zamanlayıcımız.
+   Her sürümde yalnızca salt okunur `compat/mixin/OverlayMessageAccessor` (eylem çubuğu yazısı engeli, kullanıcı
+   kararı 2026-12-12). 1.21–1.21.5'te eşya adı HUD parçası Fabric'te olmadığı için ek tek küçük mixin
+   (`@WrapOperation`). Liste: `build.gradle.kts` → `mixinClasses`. Başka mixin gerekirse yalnızca
    `compat/mixin/` içinde, küçük (tercihen salt okunur `@Accessor`) ve yanına neden yorumu.
 10. Modrinth'e yüklenmiyor; dağıtım GitHub Releases. README'deki dürüst not kalır:
     "Claude Code yardımıyla yapıldı; fikir, tasarım ve testler bana ait."

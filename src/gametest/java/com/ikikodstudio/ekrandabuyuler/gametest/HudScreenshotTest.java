@@ -12,6 +12,7 @@ import static com.ikikodstudio.ekrandabuyuler.gametest.TestSupport.texts;
 import com.ikikodstudio.ekrandabuyuler.EkrandaBuyuler;
 import com.ikikodstudio.ekrandabuyuler.compat.HudState;
 import com.ikikodstudio.ekrandabuyuler.compat.InventoryModPanels;
+import com.ikikodstudio.ekrandabuyuler.core.BlockFit;
 import com.ikikodstudio.ekrandabuyuler.core.ColorRule;
 import com.ikikodstudio.ekrandabuyuler.core.HighlightTimer;
 import com.ikikodstudio.ekrandabuyuler.core.StatusBars;
@@ -38,7 +39,7 @@ import net.minecraft.world.entity.LivingEntity;
  * 6 = büyüsüz kazma, 7 = saklanan büyüleri gizli kitap, 8 = başka parçası gizli kitap, 9 = boş.
  * 5. adım: kalabalık durum çubukları (08) ve büyük saldırı göstergesi (16). Ekranda Envanter yüklüyken atlanır
  * (tavan farklı; o durumu BirlikteTest denetler).
- * v0.2 (her sürümde): binek canı (09), sahte panelle en az bir büyü (17), büyüsüz eşyada mod açık/kapalı görüntü
+ * v0.2 (her sürümde): binek canı (09), eylem çubuğu yazısı (18), sahte panelle en az bir büyü (17), büyüsüz eşyada mod açık/kapalı görüntü
  * aynı (05b), gizli/görünür kitap.
  */
 public final class HudScreenshotTest implements FabricClientGameTest {
@@ -294,12 +295,29 @@ public final class HudScreenshotTest implements FabricClientGameTest {
         server.runCommand("effect give @e[tag=binek] minecraft:invisibility infinite 0 true");
         server.runCommand("ride @p mount @e[tag=binek,limit=1]");
         context.waitFor(mc -> mc.player.getVehicle() instanceof LivingEntity v && v.getHealth() >= 60f);
-        // Vanilyanın "İnmek için … basın" eylem çubuğu yazısı (60 tik) kaybolsun; görüntüyü kapatmasın
-        context.waitTicks(65);
+
+        // 18. Vanilyanın "İnmek için … basın" eylem çubuğu yazısı (60 tik) görünürken blok yazının üstüne kalkar
         select(context, 1);
         List<EnchantmentHud.Line> lines = lines(context);
-        screenshot(context, "09-binek-cani");
+        screenshot(context, "18-eylem-cubugu");
         EnchantmentHud.Layout layout = lastLayout(context);
+        BlockFit.Box bar = context.computeOnClient(mc -> HudState.actionBar(mc,
+                mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
+        check(bar != null, "ata binince eylem çubuğu yazısı görünmeli");
+        EkrandaBuyuler.LOGGER.info("[eylem-çubuğu] yazı {}–{} ({}–{}), blok {}–{}, satır {}", bar.top(), bar.left(),
+                bar.right(), bar.bottom(), layout.top(), layout.bottom(), texts(lines));
+        check(!lines.isEmpty() && lines.get(0).kind() == ColorRule.CURSE, "yazı varken de liste olmalı, lanet üstte: " + texts(lines));
+        check(layout.bottom() <= bar.top(), "blok (alt " + layout.bottom() + ") eylem çubuğu yazısının (" + bar.top() + ") üstünde kalmalı");
+        int barTop = bar.top();
+
+        // Yazı kaybolunca liste normal yerine (binek canının üstü) döner
+        context.waitFor(mc -> HudState.actionBar(mc, mc.getWindow().getGuiScaledWidth(),
+                mc.getWindow().getGuiScaledHeight()) == null);
+        select(context, 1);
+        lines = lines(context);
+        screenshot(context, "09-binek-cani");
+        layout = lastLayout(context);
+        check(layout.bottom() > barTop, "yazı kaybolunca blok aşağı, normal yerine dönmeli (alt " + layout.bottom() + ")");
         int[] t = context.computeOnClient(mc -> {
             int h = mc.getWindow().getGuiScaledHeight();
             StatusBars bars = HudState.statusBars(mc);
