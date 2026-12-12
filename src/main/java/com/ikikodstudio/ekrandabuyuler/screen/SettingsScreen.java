@@ -10,6 +10,7 @@ import com.ikikodstudio.ekrandabuyuler.core.ColorRule;
 import com.ikikodstudio.ekrandabuyuler.core.EnchantmentOrder;
 import com.ikikodstudio.ekrandabuyuler.core.LineLimiter;
 import com.ikikodstudio.ekrandabuyuler.core.ModSettings;
+import com.ikikodstudio.ekrandabuyuler.hud.EnchantmentHud;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -30,7 +31,7 @@ public final class SettingsScreen extends ModScreen {
     private static final int BUTTON_H = 20;
     private static final int FOOTER_W = 120;
     private static final int TOP = 36;
-    private static final int LINE_H = 10;
+    private static final int LINE_H = EnchantmentHud.LINE_HEIGHT;
 
     /** Önizlemedeki örnek büyü: çeviri anahtarı, seviye, en yüksek seviye, lanet mi. */
     private record Sample(String key, int level, int maxLevel, boolean curse) {}

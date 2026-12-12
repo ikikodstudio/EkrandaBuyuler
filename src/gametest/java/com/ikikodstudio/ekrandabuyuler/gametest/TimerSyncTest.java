@@ -26,6 +26,7 @@ public final class TimerSyncTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (Scenarios.referenceMode()) return; // referans modlar yüklüyken yalnızca ReferansTest
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             TestSupport.setupWorld(context, world);
             hotbar(world, 0, TestSupport.SWORD_3);

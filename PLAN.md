@@ -234,24 +234,35 @@ Kaynak: 26.2 oyun jar'ı (`Options`, `KeyboardHandler`, `KeyBindsList`), `javap`
 
 Ayrıca envanter paneli olmasa bile uzun liste nişangâha kadar çıkabilir (N=10).
 
-### 5.2 Önleme (karar: v0.1'de tavan yeterli)
+### 5.2 Önleme (güncel karar, 2026-12-12: "A + 9 px")
 
-**v0.1 — "tavan" ile kendiliğinden sığdırma (bağımlılık yok):**
-- Blok, ekran ortasının belli bir altındaki tavan çizgisini geçmez. Sığmayan satırlar "+K daha"ya katılır
-  (`LineLimiter` tavanı da hesaba katar, JUnit ile test edilir).
-- Tavan: Ekranda Envanter yüklüyse (`FabricLoader.isModLoaded("ekrandaenvanter")`) ortanın **28 px** altı
-  (envanter panelinin yarı yüksekliği 26 + 2 boşluk); değilse saldırı göstergesi ayarına göre (5. adım,
-  `core/CrosshairClearance`): "nişangâh" kipinde ortanın **15 px** altı (şarj çubuğu orta+9 … orta+13), canlıya
-  bakarken tam şarjda büyük simge çizildiği karelerde **27 px** (simge orta+9 … orta+25); gösterge kapalı ya da
-  kısayol çubuğundaysa **10 px** (yalnızca nişangâh, orta+7'ye kadar).
-- Bu, 427×240'ta Ekranda Envanter yokken 4, varken 3 büyü satırı demek ("+K daha" dahil). Daha büyük pencerede/küçük GUI ölçeğinde
-  N satırın hepsi sığar.
-- Zayıf yanı: Ekranda Envanter'in envanter paneli kapalıyken (J) ya da taşınmışken de tavan uygulanır.
+İlk sürümdeki "Ekranda Envanter yüklüyse ortanın 28 px altı tavan" yaklaşımı gerçek oyunda gereğinden az satır
+gösterdi (boş envanterde bile kısalıyordu; durum çubuğu itmesiyle birleşince yalnızca "+7 daha" kalıyordu). Yerine:
 
-**v0.2'ye öneri — iki mod arasında haber alışverişi (ikisi de bizim):** Fabric Loader'ın `ObjectShare`'i üzerinden
-Ekranda Envanter o anki panel dikdörtgenlerini yayımlar (`ekrandaenvanter:panels`), Ekranda Büyüler okur ve tavanı tam
-gerektiği kadar uygular (panel kapalıysa hiç uygulamaz). Zorunlu bağımlılık yok; biri yoksa diğeri bugünkü gibi çalışır.
-Bu, Ekranda Envanter'e küçük bir sürüm (0.2.1) gerektirir; onaysız yapılmaz.
+- **Engel kutuları** (`core/BlockFit`): blok (ad + liste) ortalı; yatayda örtüşen her engel için: engel bloğun
+  altındaysa yok sayılır, bloğun tabanının üstündeyse tavan olur (alt kenar + 2), tabanla örtüşüyorsa taban engelin
+  1 px üstüne kalkar. Kararlı olana kadar tekrar. Engeller: durum çubuğu sütunları (`StatusBars.columns`, vanilya
+  26.2 kuralı) + Ekranda Envanter'in **o karede gerçekten çizdiği** alanlar.
+- **Ekranda Envanter alanı** (`compat/InventoryModPanels`, `core/ForeignPanels`, `core/InventoryArea`):
+  `EkrandaEnvanter.HUD.lastRects()` yansıtmayla okunur (derleme bağımlılığı yok). Envanter panelinde yalnızca dolu
+  yuvaların kapladığı alan engeldir (boş envanter = engel yok); kapalı panel (J) listede yoktur; taşınmış/ölçeklenmiş
+  panel kendi yerinden okunur. Sınıf/alan/yöntem bulunamazsa ya da hata olursa (`Exception | LinkageError`) günlüğe
+  **bir kez** uyarı yazılır ve panel yokmuş gibi sayılır (yalnızca durum çubuklarından kaçılır); oyun çökmez.
+- **Nişangâh tavanı** (`core/CrosshairClearance.margin`): kapalı/kısayol çubuğu 10, nişangâh 15, büyük gösterge 27.
+- **Satır aralığı 9 px** (önce 10). Referans modlar ~8 px kullanıyor; 9 okunurluğu koruyup bir satır kazandırıyor.
+- **En az bir büyü** (`core/LineLimiter`): yer olmasa da en az bir büyü gösterilir, liste asla yalnızca "+K daha"
+  olmaz. Bu yüzden çok sıkışık durumda (427×240, tam zırh + emilim + dolu envanter) blok panele ~3 px girebilir.
+
+**v0.2'ye öneri (değişmedi):** `ObjectShare` ile haberleşme; yansıtmanın yerini alır, onaysız yapılmaz.
+
+### 5.2.1 Referans karşılaştırma (yalnızca görsel)
+
+Kullanıcı izniyle Held Item Info 1.9.2 ve InventoryHUD+ 3.4.34 jar'ları git'e girmeyen `yan-modlar/referans/`
+klasöründen `./test.sh gametest-referans` ile çalıştırılır (`ReferansTest`, bizim liste kapalı). Kaynak kodlarına
+bakılmadı; yalnızca mod kimlikleri okundu. Gözlem: hep 5 satır (~8 px), yalnızca durum çubuklarından kaçıyor;
+envanter panelinin ve nişangâhın üstüne binebiliyor. Senaryolar (`gametest/Scenarios`, 1708×960 → GUI 427×240):
+a boş envanter, b dolu envanter, c zırh + emilim + boş envanter, d zırh + emilim + dolu envanter, e yaratıcı.
+Karşılaştırma görüntüsü: `scripts/karsilastir.py` → `build/ekran-goruntuleri/karsilastirma-referans-sonra.png`.
 
 ### 5.3 Birlikte test
 
@@ -326,7 +337,7 @@ Her adım `./test.sh` geçince commit (Türkçe mesaj). Push/release kuralları 
    `ModSettings`) + `config/ConfigStore` + JUnit (45 test). Sayaç vanilyanın duraklatma kuralını da izler:
    `Hud.tick` oyun duraklatılınca çağrılmaz → bizim sayaç da `isPaused()` iken ilerlemez. Renk adı dil anahtarları 4. adımda.
 3. ✅ HUD: `HELD_ITEM_TOOLTIP` sarmalayıcı, büyü okuma (eşya + kitap), çizim, solma. Oyun testi + ekran görüntüleri.
-   **Kullanıcı onayladı (2026-12-12):** satır aralığı 10 px, renkler ve küçük ekranda 4 satır sınırı kalıyor.
+   **Kullanıcı onayladı (2026-12-12):** satır aralığı 10 px (sonra 9 px, §5.2), renkler ve küçük ekranda 4 satır sınırı kalıyor.
    - Mixin yok. `TimerSyncTest`: 331 tikte bizim zamanlayıcı = vanilya `toolHighlightTimer` (0 fark); senaryolar:
      yuva değişimi, boş el, aynı tür+ad başka yığın, ad değişimi, hasar değişimi, duraklatma, bildirim süresi ×2,5, eşya atma.
    - `HudScreenshotTest` (1920×1080, otomatik ölçek 4): 3 büyü (hayatta kalma/yaratıcı), 7 büyü (lanet üstte, "+3 daha"),
@@ -364,7 +375,7 @@ Her adım `./test.sh` geçince commit (Türkçe mesaj). Push/release kuralları 
      aynası — canlı hedef, tam şarj, saldırı gecikmesi > 5, hedef canlı, `ATTACK_RANGE` menzili) çizilen karelerde
      tavan orta+27. Not: bu karelerde satır sayısı bir azalabilir (480×270'te 5 → 4); canlıdan bakış ayrılınca geri
      gelir. Görüntü 16: yapay zekâsız köylüye bakarken; test bloğun gösterge altından başladığını denetliyor.
-   - Ekranda Envanter: `fabric/` yüklü olup olmadığına bakar → tavan 28. `./test.sh gametest-birlikte` (§5.3) +
+   - Ekranda Envanter: (ilk hâli) yüklüyse tavan 28 — 7. adım düzeltmesinde kaldırıldı (§5.2). `./test.sh gametest-birlikte` (§5.3) +
      `BirlikteTest`: envanter dolu, zırh + kalkan, 7 büyülü kılıç; 1920×1080'de GUI 2 (5 satır) ve 4 (4 satır).
      Ekranda Envanter'in o karede çizdiği paneller (`EkrandaEnvanter.HUD.lastRects()`, yansıtmayla; derleme
      bağımlılığı yok) ile bizim blok kesişmiyor. Görüntüler `15-birlikte-gui2`, `15-birlikte-gui4`.
@@ -378,6 +389,16 @@ Her adım `./test.sh` geçince commit (Türkçe mesaj). Push/release kuralları 
    - README ekran görüntüleri `docs/ekran-goruntuleri/` (oyun testinden).
    - Sıradaki: kullanıcı jar'ı kendi 26.2 profilinde KONTROL.md'ye göre dener. Sonra `v0.1.0` etiketi + GitHub
      release (**onayla**); depoyu herkese açmak ayrı onay.
+6b. ✅ Düzeltme (kullanıcının gerçek oyun denemesi: Ekranda Envanter ile liste gereğinden kısa). §5.2'deki engel
+   kutuları, 9 px satır aralığı, en az bir büyü kuralı, yansıtma hatasında güvenli geri çekilme.
+   - Önceki test neden kaçırdı: `BirlikteTest` envanteri hep dolduruyordu, daha büyük GUI (480×270) kullanıyordu,
+     Ekranda Envanter ile zırh/emilim senaryosu yoktu ve yalnızca çakışmayı denetliyordu (satır sayısını değil).
+   - `BirlikteTest` artık a–e senaryolarında satır sayısını (a5 b3 c3 d2 e5), en az bir büyüyü, lanetin üstte
+     olduğunu ve çizilen alanlarla çakışmamayı denetler; yerleşim düzenleyicide panel gerçek fare sürüklemesiyle
+     taşınır (f: yukarı-sağa → 5 satır; g: adın hizasına → 2 satır) ve sıfırlanır; bozuk okuyucu (sınıf/yöntem yok)
+     → tek uyarı, 5 satır.
+   - Oyun testi penceresi öne gelip odak almaz: yalnızca gametest kaynak kümesinde ön başlatma
+     (`WindowFocusSetup`, macOS menü çubuğu ipucu) + `WindowFocusMixin` (`GLFW_FOCUS_ON_SHOW` kapalı). Jar'a girmez.
 
 **v0.2 (1.21 → 26.4)**
 7. Ekranda Envanter'in sırasıyla düğüm ekleme (26.4 → 26.3 → 26.1 → 1.21.11 → … → 1.21), `gametest-max`.
@@ -417,12 +438,16 @@ Dağıtım yalnızca GitHub Releases (Modrinth'e yüklenmiyor). Held Item Info'd
 1. "+K daha" satırı N'nin içinde sayılır (7 büyü, N=5 → 4 büyü + "+3 daha").
 2. Tek seviyeli büyüler sade renkte kalır.
 3. Lanetler hep en üstte.
-4. Ad yukarı kayar, liste aşağıdan yukarı uzar. v0.1'de orta çizgi sınırı (tavan) yeterli.
+4. Ad yukarı kayar, liste aşağıdan yukarı uzar. (Güncellendi: Ekranda Envanter için sabit tavan yerine çizilen
+   alanlardan kaçma, §5.2.)
 5. Ctrl basılıyken B yok sayılır.
 6. ~10 hazır renk arasında dönen düğme; serbest renk yalnız JSON'dan.
 
 Ek kurallar: ipucunda gizlenen büyüler gösterilmez (§4.3, testli); `gametest-birlikte` jar'ı göreli yoldan ya da
 ortam değişkeninden bulur (§5.3); Mod Menu `suggests` içinde (§4.8).
+
+Ek kararlar (2026-12-12, düzeltme): seçenek A (yalnızca gerçekten çizilenden kaç) + 9 px satır aralığı; en az bir
+büyü her zaman, yalnızca "+K daha" asla; Ekranda Envanter okunamazsa tek uyarı + panel yok sayılır.
 
 ### İlk sorular (arşiv)
 

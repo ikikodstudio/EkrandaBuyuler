@@ -19,7 +19,7 @@ the screen looks exactly like the vanilla game.
 - **Curses on top** in red, **enchantments at their maximum level** in gold, the rest in light gray.
   Single-level enchantments (e.g. Mending) keep the plain color.
 - The number of lines is limited (default 5). Whatever doesn't fit is shown as "+K more" on the last line
-  (that line counts towards the limit).
+  (that line counts towards the limit). At least one enchantment is always shown; the list is never just "+K more".
 - On small screens the list stays below the crosshair; if it would overlap the heart, armor or air rows it moves
   above them. It also stays below the large attack indicator shown while looking at a mob.
 - If an item's tooltip hides its enchantments (e.g. reward items in custom maps), no list is shown.
@@ -52,8 +52,9 @@ Settings are saved to the game's `config/ekrandabuyuler.json` file. For a color 
 
 ## Together with Ekranda Envanter
 
-Works together with [Ekranda Envanter](https://github.com/ikikodstudio/EkrandaEnvanter): when that mod is installed,
-the list stays below its inventory panel in the middle of the screen.
+Works together with [Ekranda Envanter](https://github.com/ikikodstudio/EkrandaEnvanter): the list never covers
+anything that mod **actually draws**. An empty inventory or a hidden panel (J) leaves the space free; if a panel was
+moved with the layout editor, the list follows its new position.
 
 ![Together with Ekranda Envanter](docs/ekran-goruntuleri/ekranda-envanter-ile.png)
 

@@ -35,6 +35,7 @@ public final class SettingsScreenTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (Scenarios.referenceMode()) return; // referans modlar yüklüyken yalnızca ReferansTest
         TestSupport.switchLanguage(context, "tr_tr");
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             TestSupport.setupWorld(context, world);

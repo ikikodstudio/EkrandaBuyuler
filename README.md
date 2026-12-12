@@ -16,6 +16,7 @@ görüntüsüyle aynıdır.
 - **Lanetler en üstte** ve kırmızı, **en yüksek seviyedeki büyüler** altın renginde, diğerleri açık gri.
   Tek seviyeli büyüler (ör. Onarım) sade renkte kalır.
 - Satır sayısı sınırlıdır (varsayılan 5). Sığmayanlar son satırda "+K daha" olarak yazılır (bu satır da sayıya dahil).
+  En az bir büyü her zaman görünür; yalnızca "+K daha"dan oluşan bir liste olmaz.
 - Ekran küçükse liste nişangâhın altında durur; kalp, zırh ve nefes sıralarının üstüne biner gibi olursa onların
   üstüne kalkar. Canlıya bakarken çıkan büyük saldırı göstergesinin de altında kalır.
 - Eşyanın ipucunda büyüler gizlenmişse (ör. haritalardaki ödül eşyaları) liste gösterilmez.
@@ -46,8 +47,9 @@ Ayarlar oyunun `config/ekrandabuyuler.json` dosyasına yazılır. Hazır renkler
 
 ## Ekranda Envanter ile birlikte
 
-[Ekranda Envanter](https://github.com/ikikodstudio/EkrandaEnvanter) ile birlikte kullanılabilir: o mod yüklüyse
-liste, ekranın ortasındaki envanter panelinin altında kalır.
+[Ekranda Envanter](https://github.com/ikikodstudio/EkrandaEnvanter) ile birlikte kullanılabilir: liste, onun
+panellerinde **gerçekten bir şey çizilen** yerlerin üstüne binmez. Envanter boşsa ya da panel kapalıysa (J) o alan
+serbesttir; panel yerleşim düzenleyiciyle başka yere taşınmışsa liste yeni yerine göre davranır.
 
 ![Ekranda Envanter ile birlikte](docs/ekran-goruntuleri/ekranda-envanter-ile.png)
 

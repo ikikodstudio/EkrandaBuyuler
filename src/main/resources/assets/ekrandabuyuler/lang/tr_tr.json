@@ -6,7 +6,7 @@
   "ekrandabuyuler.settings.title": "Ekranda Büyüler – Ayarlar",
   "ekrandabuyuler.settings.enabled": "Büyü listesi",
   "ekrandabuyuler.settings.max_lines": "En fazla satır: %s",
-  "ekrandabuyuler.settings.max_lines.tooltip": "\"+K daha\" satırı dahil. Ekran küçükse yalnızca nişangâhın altına sığan satırlar gösterilir.",
+  "ekrandabuyuler.settings.max_lines.tooltip": "\"+K daha\" satırı dahil. Ekran küçükse yalnızca sığan satırlar gösterilir; en az bir büyü her zaman görünür.",
   "ekrandabuyuler.settings.color_normal": "Sade renk: %s",
   "ekrandabuyuler.settings.color_max_level": "En yüksek seviye: %s",
   "ekrandabuyuler.settings.color_curse": "Lanet: %s",

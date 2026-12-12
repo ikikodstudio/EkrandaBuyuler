@@ -16,6 +16,9 @@ yapısı, betikleri ve kodu kopyalanabilir.
 2. **sudo kullanma**, yönetici şifresi isteyen hiçbir şey yapma. Java 25: `~/Library/Java/JavaVirtualMachines/jdk-25.0.5.1+2`.
 3. **Temiz oda:** Held Item Info yalnızca fikir. Kaynak kodunu, dokularını, adını, metinlerini, renklerini, simgesini
    açma/inceleme/kopyalama/taklit etme. Depoya oyun dokusu ya da başka moddan varlık koyma.
+   Kullanıcı izniyle (2026-12-12) tek istisna: Held Item Info ve Inventory HUD+'ın 26.2 jar'ları yalnızca **görsel
+   karşılaştırma** için git'e girmeyen `yan-modlar/referans/` klasöründen oyun testinde çalıştırılır
+   (`./test.sh gametest-referans`). Kaynak kodlarına bakılmaz; jar'larından yalnızca mod kimliği okunur.
 4. **Oyuncuya görünen her metin dil dosyasından** gelir (`assets/ekrandabuyuler/lang/tr_tr.json` birincil, `en_us.json`
    yedek; başka dil dosyası yok). `Component.translatable(...)` kullan; oyuncuya görünen `Component.literal("…")` yasak.
    Yeni anahtarı iki dosyaya birden ekle. Büyü adları oyunun kendi çevirisinden gelir.
@@ -51,6 +54,10 @@ yapısı, betikleri ve kodu kopyalanabilir.
 - `./test.sh gametest-birlikte` → Ekranda Envanter'in jar'ı ile birlikte (git'e girmeyen `yan-modlar/` üzerinden;
   jar `EKRANDA_ENVANTER_JAR` ya da `${EKRANDA_ENVANTER_DIR:-../EkrandaEnvanter}/dist/`; görüntüler
   `build/ekran-goruntuleri/<düğüm>-birlikte/`)
+- `./test.sh gametest-referans` → referans modlarla (yan-modlar/referans/) a–e senaryoları, bizim liste kapalı;
+  karşılaştırma: `python3 -I scripts/karsilastir.py <referans klasörü> <birlikte klasörü> <çıktı.png> "<başlık>" "<başlık>"`
+- Oyun testi penceresi öne gelip odak almaz (yalnızca testte: `gametest/WindowFocusSetup` ön başlatma +
+  `gametest/mixin/WindowFocusMixin`; jar'a girmez).
 - **`runDirectory = run/` yalnızca `client` çalıştırma ayarına verilir** (oyun testi kendi klasörünü her seferinde siler).
 
 ## Araç sürümleri

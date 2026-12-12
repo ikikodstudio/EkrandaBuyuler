@@ -4,10 +4,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-/** Vanilya 26.2 Hud formülleriyle durum çubuklarının üst kenarları ve bloğun tabanı. Arayüz 480×270. */
+/** Vanilya 26.2 Hud formülleriyle durum çubuklarının üst kenarları ve bloğun tabanı (BlockFit ile). Arayüz 480×270, satır 9 px. */
 class StatusBarsTest {
-    private static final int W = 480, H = 270, L = 10;
+    private static final int W = 480, H = 270, L = 9;
     private static final int NAME_Y = H - 59; // 211
+
+    /** Bloğun tabanı: durum çubuğu sütunları engel, blok ortalı ve {@code width} genişliğinde. */
+    private static int bottom(StatusBars b, int nameY, int width) {
+        int left = (W - width) / 2;
+        return BlockFit.place(nameY, 0, left, left + width, b.columns(W, H), L).base();
+    }
 
     private static StatusBars bars(float absorption, int armor, boolean air, int vehicleHearts) {
         return new StatusBars(true, 20, 20, absorption, armor, air, vehicleHearts);
@@ -20,7 +26,7 @@ class StatusBarsTest {
         assertEquals(H - 39, b.leftTop(H));
         assertEquals(H - 39, b.rightTop(H));
         // Vanilya düzeni: ad h−59'da, kalpler h−39'da → blok yerinde kalır
-        assertEquals(NAME_Y, b.blockBottom(NAME_Y, W, H, 120, L));
+        assertEquals(NAME_Y, bottom(b, NAME_Y, 120));
     }
 
     @Test
@@ -28,7 +34,7 @@ class StatusBarsTest {
         StatusBars b = bars(0, 20, true, 0);
         assertEquals(H - 49, b.leftTop(H));
         assertEquals(H - 49, b.rightTop(H));
-        assertEquals(NAME_Y, b.blockBottom(NAME_Y, W, H, 120, L)); // h−49 − 10 = h−59
+        assertEquals(NAME_Y, bottom(b, NAME_Y, 120)); // h−49 − 10 = h−59
     }
 
     @Test
@@ -39,7 +45,7 @@ class StatusBarsTest {
         assertEquals(9, b.heartRowHeight());
         assertEquals(H - 67, b.leftTop(H));
         assertEquals(H - 49, b.rightTop(H));
-        assertEquals(H - 77, b.blockBottom(NAME_Y, W, H, 120, L));
+        assertEquals(H - 77, bottom(b, NAME_Y, 120));
     }
 
     @Test
@@ -60,8 +66,8 @@ class StatusBarsTest {
     void dardaSatirOrtadakiBosluktaKalir() {
         // 20 px'ten dar blok sütunlara değmez; taban değişmez
         StatusBars b = bars(40, 20, true, 0);
-        assertEquals(NAME_Y, b.blockBottom(NAME_Y, W, H, 20, L));
-        assertEquals(H - 77, b.blockBottom(NAME_Y, W, H, 22, L));
+        assertEquals(NAME_Y, bottom(b, NAME_Y, 20));
+        assertEquals(H - 77, bottom(b, NAME_Y, 22));
     }
 
     @Test
@@ -70,7 +76,7 @@ class StatusBarsTest {
         StatusBars b = bars(0, 0, true, 15);
         assertEquals(2, b.vehicleRows());
         assertEquals(H - 59, b.rightTop(H));
-        assertEquals(H - 69, b.blockBottom(NAME_Y, W, H, 120, L));
+        assertEquals(H - 69, bottom(b, NAME_Y, 120));
         assertEquals(H - 49, bars(0, 0, false, 15).rightTop(H));
     }
 
@@ -78,7 +84,7 @@ class StatusBarsTest {
     void yaraticidaCubukYok() {
         assertEquals(StatusBars.NO_COLUMN, StatusBars.NONE.leftTop(H));
         assertEquals(StatusBars.NO_COLUMN, StatusBars.NONE.rightTop(H));
-        assertEquals(NAME_Y + 14, StatusBars.NONE.blockBottom(NAME_Y + 14, W, H, 120, L));
+        assertEquals(NAME_Y + 14, bottom(StatusBars.NONE, NAME_Y + 14, 120));
         // Yaratıcıda binek canı yine çizilir
         StatusBars horse = new StatusBars(false, 20, 20, 0, 0, false, 15);
         assertEquals(H - 49, horse.rightTop(H));

@@ -48,7 +48,12 @@ Jar: `dist/ekrandabuyuler-0.1.0+mc26.2.jar`
 
 ## 7. Ekranda Envanter ile birlikte
 - [ ] Profile Ekranda Envanter'i de ekleyince ikisi birlikte açılıyor
-- [ ] Envanter paneli açıkken (J) liste panelin altında kalıyor, üst üste binmiyor
+- [ ] Envanterin yalnız kılıç varken (ana envanter boş) liste 5 satır; boş panel yüzünden kısalmıyor
+- [ ] Ana envanter doluyken liste panelin altında kalıyor, üst üste binmiyor (küçük pencerede 3 satıra iner)
+- [ ] Tam zırh + emilim (altın elma) ile liste zırh sırasının üstünde; en az bir büyü görünüyor, yalnızca "+K daha" asla
+- [ ] J ile envanter panelini kapatınca liste yine tam boyda
+- [ ] Ekranda Envanter'in yerleşim düzenleyicisiyle (K → Panelleri taşı…) envanter panelini başka yere taşıyınca liste
+      yeni yerine göre davranıyor; panel adın hizasına taşınırsa liste panelin üstüne kalkıyor
 - [ ] Ekranda Envanter'in K tuşu ve bizim B tuşu birbirini etkilemiyor
 
 ## 8. Dil değişimi: Türkçe → İngilizce → Almanca

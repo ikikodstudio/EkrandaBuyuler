@@ -3,6 +3,8 @@ package com.ikikodstudio.ekrandabuyuler.core;
 /**
  * Büyü satırlarının sınırı. "+K daha" satırı N'nin içinde sayılır:
  * 7 büyü, N=5 → 4 büyü + "+3 daha" (toplam 5 satır). Eşya adı satırı N'ye dahil değildir.
+ * Kural: en az bir büyü her zaman gösterilir; yalnızca "+K daha"dan oluşan liste olmaz
+ * (N=1 ya da yer yokken 7 büyü → 1 büyü + "+6 daha").
  */
 public final class LineLimiter {
     private LineLimiter() {}
@@ -24,11 +26,15 @@ public final class LineLimiter {
         }
     }
 
-    /** {@code count} büyüyü en fazla {@code maxLines} satıra sığdırır. Hiç satır yoksa liste de "+K daha" da çizilmez. */
+    /**
+     * {@code count} büyüyü en fazla {@code maxLines} satıra sığdırır. Büyü yoksa hiçbir şey çizilmez; varsa en az bir
+     * büyü gösterilir (bu yüzden N 2'den küçükken satır sayısı N'yi bir geçebilir).
+     */
     public static Result limit(int count, int maxLines) {
-        if (count <= 0 || maxLines <= 0) return Result.NONE;
-        if (count <= maxLines) return new Result(count, 0);
-        int shown = maxLines - 1;
+        if (count <= 0) return Result.NONE;
+        int max = Math.max(1, maxLines);
+        if (count <= max) return new Result(count, 0);
+        int shown = Math.max(1, max - 1);
         return new Result(shown, count - shown);
     }
 

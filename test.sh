@@ -4,6 +4,8 @@
 #   ./test.sh client   → geliştirme istemcisini açar (gradlew runClient, çalışma klasörü ./run)
 #   ./test.sh gametest [düğüm] → otomatik istemci testi + ekran görüntüleri (build/ekran-goruntuleri/<düğüm>/)
 #   ./test.sh gametest-modmenu [düğüm] → aynı test, Mod Menu yüklüyken
+#   ./test.sh gametest-referans [düğüm] → görsel karşılaştırma: git'e girmeyen yan-modlar/referans/ içindeki jar'larla
+#       (Held Item Info + Inventory HUD+) a–e senaryoları; bizim liste kapalı
 #   ./test.sh gametest-birlikte [düğüm] → Ekranda Envanter ile birlikte (jar: EKRANDA_ENVANTER_JAR ya da
 #       ${EKRANDA_ENVANTER_DIR:-../EkrandaEnvanter}/dist/ içindeki en yeni jar; git'e girmeyen yan-modlar/'a kopyalanır)
 set -euo pipefail
@@ -145,7 +147,7 @@ PY
             echo "      ya da ../EkrandaEnvanter içinde ./build.sh çalıştır." >&2
             exit 1
         fi
-        rm -rf yan-modlar && mkdir -p yan-modlar
+        mkdir -p yan-modlar && rm -f yan-modlar/*.jar   # yan-modlar/referans/ yerinde kalır
         cp "$jar" yan-modlar/
         echo "==> Yan mod: $(basename "$jar")"
         ./gradlew -Pekranda.yanModlar=true ":$dugum:runClientGameTest"
@@ -156,8 +158,23 @@ PY
         echo "Ekran görüntüleri:"
         ls -1 "$PWD/$hedef"/*.png 2>/dev/null || echo "   (bulunamadı)"
         ;;
+    gametest-referans)
+        # Jar'lar elle indirilir (Modrinth, 26.2 Fabric) ve yan-modlar/referans/ içine konur; kaynak kodlarına bakılmaz.
+        if ! ls yan-modlar/referans/*.jar >/dev/null 2>&1; then
+            echo "HATA: yan-modlar/referans/ içinde jar yok (Held Item Info ve Inventory HUD+, 26.2 Fabric)." >&2
+            exit 1
+        fi
+        echo "==> Referans modlar: $(cd yan-modlar/referans && ls -1 *.jar | tr '\n' ' ')"
+        ./gradlew -Pekranda.yanModlar=referans ":$dugum:runClientGameTest"
+        hedef="build/ekran-goruntuleri/$dugum-referans"
+        rm -rf "$hedef" && mkdir -p "$hedef"
+        cp versions/"$dugum"/build/run/clientGameTest/screenshots/*.png "$hedef"/ 2>/dev/null || true
+        echo
+        echo "Ekran görüntüleri:"
+        ls -1 "$PWD/$hedef"/*.png 2>/dev/null || echo "   (bulunamadı)"
+        ;;
     *)
-        echo "Kullanım: ./test.sh [check|client|gametest|gametest-modmenu|gametest-birlikte] [düğüm]" >&2
+        echo "Kullanım: ./test.sh [check|client|gametest|gametest-modmenu|gametest-birlikte|gametest-referans] [düğüm]" >&2
         exit 2
         ;;
 esac

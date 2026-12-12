@@ -34,7 +34,7 @@ import net.minecraft.world.entity.LivingEntity;
 public final class HudScreenshotTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (FabricLoader.getInstance().isModLoaded("ekrandaenvanter")) return;
+        if (FabricLoader.getInstance().isModLoaded("ekrandaenvanter") || Scenarios.referenceMode()) return;
         TestSupport.switchLanguage(context, "tr_tr");
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             TestSupport.setupWorld(context, world);
@@ -75,12 +75,12 @@ public final class HudScreenshotTest implements FabricClientGameTest {
             check(lines.get(4).text().getString().equals("+3 daha"), "son satır '+3 daha' olmalı: " + texts(lines));
             screenshot(context, "03-yedi-buyu-lanet-ustte");
 
-            // 3b. Küçük arayüz (854×480 → 427×240): nişangâh sınırıyla 4 satır → lanet + 2 büyü + "+4 daha"
+            // 3b. Küçük arayüz (854×480 → 427×240): nişangâh sınırıyla, satır 9 px → 5 satır (lanet + 3 büyü + "+3 daha")
             setWindow(context, 854, 480, 0);
             select(context, 1);
             lines = lines(context);
-            check(lines.size() == 4 && lines.get(0).kind() == ColorRule.CURSE
-                    && lines.get(3).text().getString().equals("+4 daha"), "427×240'ta 4 satır olmalı: " + texts(lines));
+            check(lines.size() == 5 && lines.get(0).kind() == ColorRule.CURSE
+                    && lines.get(4).text().getString().equals("+3 daha"), "427×240'ta 5 satır olmalı: " + texts(lines));
             screenshot(context, "03b-kucuk-pencere-yedi-buyu");
             setWindow(context, 1920, 1080, 0);
 
@@ -104,6 +104,17 @@ public final class HudScreenshotTest implements FabricClientGameTest {
             select(context, 0);
             check(lines(context).isEmpty(), "liste kapalıyken satır olmamalı");
             context.runOnClient(mc -> EkrandaBuyuler.settings().enabled = true);
+
+            // En fazla satır 1 iken bile en az bir büyü: yalnızca "+K daha" asla (lanet + "+6 daha")
+            context.runOnClient(mc -> EkrandaBuyuler.settings().maxLines = 1);
+            select(context, 1);
+            lines = lines(context);
+            check(lines.size() == 2 && lines.get(0).kind() == ColorRule.CURSE
+                    && lines.get(1).text().getString().equals("+6 daha"), "N=1'de 1 büyü + \"+6 daha\" olmalı: " + texts(lines));
+            select(context, 0);
+            check(lines(context).size() == 2 && lines(context).get(1).text().getString().equals("+2 daha"),
+                    "N=1'de 3 büyülü kılıç: 1 büyü + \"+2 daha\": " + texts(lines(context)));
+            context.runOnClient(mc -> EkrandaBuyuler.settings().maxLines = 5);
 
             // 6. Solma: zamanlayıcı 5'teyken saydamlık 128 (yarı saydam)
             select(context, 0);
@@ -143,13 +154,13 @@ public final class HudScreenshotTest implements FabricClientGameTest {
         int timer = context.computeOnClient(mc -> EnchantmentHud.INSTANCE.timerTicks());
         check(timer > 10, "görüntüde liste tam görünür olmalı (zamanlayıcı " + timer + ")");
         List<EnchantmentHud.Line> lines = lines(context);
-        // 480×270: tavan 135 + 27 = 162, ad 211 → 4 satır (lanet + 2 büyü + "+4 daha")
-        check(lines.size() == 4 && lines.get(3).text().getString().equals("+4 daha"),
-                "büyük göstergede 4 satır olmalı: " + texts(lines));
+        // 480×270: tavan 135 + 27 = 162, ad 211, satır 9 px → 5 satır (lanet + 3 büyü + "+3 daha")
+        check(lines.size() == 5 && lines.get(4).text().getString().equals("+3 daha"),
+                "büyük göstergede 5 satır olmalı: " + texts(lines));
         screenshot(context, "16-saldiri-buyuk");
         EnchantmentHud.Layout layout = lastLayout(context);
         int indicatorBottom = context.computeOnClient(mc -> mc.getWindow().getGuiScaledHeight() / 2 + 25);
-        check(layout.lines().size() == 4, "çizilen karede 4 satır olmalı: " + texts(layout.lines()));
+        check(layout.lines().size() == 5, "çizilen karede 5 satır olmalı: " + texts(layout.lines()));
         check(layout.top() >= indicatorBottom,
                 "blok (üst " + layout.top() + ") göstergenin altında (" + indicatorBottom + ") kalmalı");
         server.runCommand("kill @e[type=minecraft:villager]");
@@ -158,7 +169,7 @@ public final class HudScreenshotTest implements FabricClientGameTest {
 
     /**
      * Zırh + su altı + emilim (seviye 10 → 20 sarı kalp = 2 sıra; can 10 kalp ile toplam 3 sıra). Blok zırh
-     * sırasının üstüne kalkar: 480×270'te zırh h−67, taban h−77 = 193, tavan 150 → 4 satır.
+     * sırasının üstüne kalkar: 480×270'te zırh h−67, taban h−77 = 193, tavan 150, satır 9 px → 4 satır.
      */
     private static void crowdedStatusBars(ClientGameTestContext context, TestSingleplayerContext world) {
         var server = world.getServer();

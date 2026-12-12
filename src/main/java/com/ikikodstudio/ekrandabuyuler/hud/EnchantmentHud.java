@@ -4,13 +4,14 @@ import com.ikikodstudio.ekrandabuyuler.EkrandaBuyuler;
 import com.ikikodstudio.ekrandabuyuler.compat.Enchantments;
 import com.ikikodstudio.ekrandabuyuler.compat.GuiCanvas;
 import com.ikikodstudio.ekrandabuyuler.compat.HudState;
+import com.ikikodstudio.ekrandabuyuler.compat.InventoryModPanels;
+import com.ikikodstudio.ekrandabuyuler.core.BlockFit;
 import com.ikikodstudio.ekrandabuyuler.core.ColorRule;
 import com.ikikodstudio.ekrandabuyuler.core.CrosshairClearance;
 import com.ikikodstudio.ekrandabuyuler.core.EnchantmentOrder;
 import com.ikikodstudio.ekrandabuyuler.core.HighlightTimer;
 import com.ikikodstudio.ekrandabuyuler.core.LineLimiter;
 import com.ikikodstudio.ekrandabuyuler.core.ModSettings;
-import com.ikikodstudio.ekrandabuyuler.core.StatusBars;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -22,14 +23,15 @@ import net.minecraft.world.level.GameType;
  * Eşya adının altındaki büyü listesi. Vanilya adı (oyunun kendi koduyla) satır sayısı kadar yukarı kaydırılır,
  * büyüler adın altına, adın eski yerine doğru çizilir: blok alttan vanilya adının yerine dayanır, yukarı büyür.
  * Kalp/zırh ya da kabarcık sırası adın hizasına çıkmışsa blok onların üstüne kalkar (core/StatusBars); yukarıda
- * nişangâh ve saldırı göstergesinin altında durur (core/CrosshairClearance).
+ * nişangâh ve saldırı göstergesinin (core/CrosshairClearance) ve Ekranda Envanter'in gerçekten çizilen panel
+ * alanlarının (compat/InventoryModPanels) altında durur (core/BlockFit). Yer olmasa da en az bir büyü gösterilir.
  * Zamanlama ve saydamlık vanilya adınınkiyle aynıdır (core/HighlightTimer).
  */
 public final class EnchantmentHud {
     public static final EnchantmentHud INSTANCE = new EnchantmentHud();
 
-    /** Satır aralığı (yazı 9 px + 1). */
-    public static final int LINE_HEIGHT = 10;
+    /** Satır aralığı: oyunun yazı satır yüksekliği (sohbetteki gibi; kullanıcı kararı, 10 px'ten 9 px'e). */
+    public static final int LINE_HEIGHT = 9;
     /** Vanilya adının y'si: ekranın altından 59 px yukarıda; yaratıcı/izleyici kipte 14 px aşağı. */
     static final int NAME_FROM_BOTTOM = 59;
     static final int NO_HEALTH_SHIFT = 14;
@@ -47,8 +49,8 @@ public final class EnchantmentHud {
         static final Layout EMPTY = new Layout(List.of(), 0, 0, 0, 0, 0);
     }
 
-    /** Ekranda Envanter yüklü mü (fabric/ söyler): envanter paneli ekranın ortasında olabilir. */
-    private boolean inventoryPanel;
+    /** Başka modun panelleri (Ekranda Envanter yüklüyse fabric/ verir). */
+    private volatile InventoryModPanels otherPanels = InventoryModPanels.NONE;
     /** Son çizilen blok (oyun testleri için); liste yoksa boş. */
     private volatile Layout lastLayout = Layout.EMPTY;
 
@@ -68,8 +70,12 @@ public final class EnchantmentHud {
         current = selected;
     }
 
-    public void setInventoryPanel(boolean present) {
-        inventoryPanel = present;
+    public void setOtherPanels(InventoryModPanels panels) {
+        otherPanels = panels;
+    }
+
+    public InventoryModPanels otherPanels() {
+        return otherPanels;
     }
 
     public Layout lastLayout() {
@@ -126,13 +132,15 @@ public final class EnchantmentHud {
         for (Line line : lines) width = Math.max(width, mc.font.width(line.text()));
         width += BACKDROP_PAD;
 
-        StatusBars bars = HudState.statusBars(mc);
-        int base = bars.blockBottom(nameY(mc, h), w, h, width, LINE_HEIGHT);
-        int margin = CrosshairClearance.margin(HudState.indicatorMode(mc), HudState.fullAttackIndicator(mc), inventoryPanel);
-        int fit = LineLimiter.fittingLines(base, h / 2 + margin, LINE_HEIGHT);
-        if (fit < lines.size()) lines = lines(current, mc, s, Math.min(s.maxLines, fit));
-        if (lines.isEmpty()) return Layout.EMPTY;
         int left = (w - width) / 2;
+        List<BlockFit.Box> obstacles = new ArrayList<>(HudState.statusBars(mc).columns(w, h));
+        obstacles.addAll(otherPanels.boxes(mc));
+        int ceiling = h / 2 + CrosshairClearance.margin(HudState.indicatorMode(mc), HudState.fullAttackIndicator(mc));
+        BlockFit.Result fit = BlockFit.place(nameY(mc, h), ceiling, left, left + width, obstacles, LINE_HEIGHT);
+        int base = fit.base();
+        // Yer olmasa da en az bir büyü (LineLimiter: 1 büyü + "+K daha"; yalnızca "+K daha" asla)
+        if (fit.room() < lines.size()) lines = lines(current, mc, s, Math.max(1, Math.min(s.maxLines, fit.room())));
+        if (lines.isEmpty()) return Layout.EMPTY;
         return new Layout(lines, base, left, base - lines.size() * LINE_HEIGHT, left + width, base + 9);
     }
 

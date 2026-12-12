@@ -1,5 +1,8 @@
 package com.ikikodstudio.ekrandabuyuler.core;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Kısayol çubuğunun üstündeki durum çubuklarının yeri (vanilya 26.2 Hud formülleri, Minecraft'tan bağımsız).
  * Sol sütun: kalpler (emilimle birden çok sıra) + zırh. Sağ sütun: yiyecek ya da binek canı + hava kabarcıkları.
@@ -57,23 +60,16 @@ public record StatusBars(boolean playerBars, float maxHealth, float health, floa
     }
 
     /**
-     * Büyü bloğunun en alt satırının y'si. Blok (en geniş satırı {@code maxLineWidth}) bir sütunla yatayda
-     * çakışıyorsa en alt satır o sütunun üst kenarının bir satır üstüne çekilir; vanilya adının yerinden aşağı inmez.
+     * Sütunlar engel kutusu olarak (core/BlockFit): sol [orta−91, orta−10), sağ [orta+10, orta+91), üst kenardan
+     * ekranın altına kadar. Sütun yoksa kutu da yok.
      */
-    public int blockBottom(int nameY, int guiWidth, int guiHeight, int maxLineWidth, int lineHeight) {
+    public List<BlockFit.Box> columns(int guiWidth, int guiHeight) {
         int center = guiWidth / 2;
-        int left = (guiWidth - maxLineWidth) / 2;
-        int right = left + maxLineWidth;
-        int bottom = nameY;
-        // Sol sütun [orta−91, orta−10), sağ sütun [orta+10, orta+91)
-        if (left < center - GAP_HALF && right > center - OUTER) {
-            int top = leftTop(guiHeight);
-            if (top != NO_COLUMN) bottom = Math.min(bottom, top - lineHeight);
-        }
-        if (right > center + GAP_HALF && left < center + OUTER) {
-            int top = rightTop(guiHeight);
-            if (top != NO_COLUMN) bottom = Math.min(bottom, top - lineHeight);
-        }
-        return bottom;
+        List<BlockFit.Box> out = new ArrayList<>(2);
+        int left = leftTop(guiHeight);
+        if (left != NO_COLUMN) out.add(new BlockFit.Box(center - OUTER, left, center - GAP_HALF, guiHeight));
+        int right = rightTop(guiHeight);
+        if (right != NO_COLUMN) out.add(new BlockFit.Box(center + GAP_HALF, right, center + OUTER, guiHeight));
+        return out;
     }
 }

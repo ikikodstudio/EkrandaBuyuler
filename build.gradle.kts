@@ -35,8 +35,11 @@ dependencies {
 
     // Birlikte test (./test.sh gametest-birlikte): git'e girmeyen yan-modlar/ klasöründeki jar'lar (Ekranda Envanter)
     // yalnızca -Pekranda.yanModlar=true ile yüklenir; jar'a girmez
-    if (providers.gradleProperty("ekranda.yanModlar").orNull == "true") {
-        modLocalRuntime(fileTree(rootProject.file("yan-modlar")) { include("*.jar") })
+    // -Pekranda.yanModlar=referans: yan-modlar/referans/ (./test.sh gametest-referans; görsel karşılaştırma için
+    // başka modların jar'ları, yalnızca oyun testinde)
+    when (providers.gradleProperty("ekranda.yanModlar").orNull) {
+        "true" -> modLocalRuntime(fileTree(rootProject.file("yan-modlar")) { include("*.jar") })
+        "referans" -> modLocalRuntime(fileTree(rootProject.file("yan-modlar/referans")) { include("*.jar") })
     }
 
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
@@ -108,9 +111,12 @@ tasks {
 
     named<ProcessResources>("processGametestResources") {
         // Yeni oyun testi sınıfı eklenince buraya da yaz
-        val tests = listOf("SkeletonTest", "TimerSyncTest", "HudScreenshotTest", "SettingsScreenTest", "BirlikteTest")
+        val tests = listOf("SkeletonTest", "TimerSyncTest", "HudScreenshotTest", "SettingsScreenTest", "BirlikteTest",
+            "ReferansTest")
             .joinToString(", ") { "\"com.ikikodstudio.ekrandabuyuler.gametest.$it\"" }
-        val entrypoints = "\"fabric-client-gametest\": [$tests]"
+        // preLaunch: yalnızca testte pencere odağı ayarı (gametest/WindowFocusSetup)
+        val entrypoints = "\"preLaunch\": [\"com.ikikodstudio.ekrandabuyuler.gametest.WindowFocusSetup\"], " +
+            "\"fabric-client-gametest\": [$tests]"
         inputs.property("entrypoints", entrypoints)
         filesMatching("fabric.mod.json") { expand("entrypoints" to entrypoints) }
     }

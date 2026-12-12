@@ -6,7 +6,7 @@
   "ekrandabuyuler.settings.title": "Ekranda Büyüler – Settings",
   "ekrandabuyuler.settings.enabled": "Enchantment list",
   "ekrandabuyuler.settings.max_lines": "Max lines: %s",
-  "ekrandabuyuler.settings.max_lines.tooltip": "Includes the \"+N more\" line. On small screens only the lines that fit below the crosshair are shown.",
+  "ekrandabuyuler.settings.max_lines.tooltip": "Includes the \"+N more\" line. On small screens only the lines that fit are shown; at least one enchantment is always visible.",
   "ekrandabuyuler.settings.color_normal": "Normal color: %s",
   "ekrandabuyuler.settings.color_max_level": "Max level: %s",
   "ekrandabuyuler.settings.color_curse": "Curse: %s",
