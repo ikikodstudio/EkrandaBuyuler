@@ -52,7 +52,7 @@ iki dil dosyasına `modmenu.descriptionTranslation.ekrandabuyuler` anahtarı da 
 | Sürüm | Hedef |
 |---|---|
 | **v0.1** | Yalnızca **26.2** + Fabric, istemci (`"minecraft": "~26.2"`, `"environment": "client"`). |
-| **v0.2** | 1.21 → 26.4 (Ekranda Envanter'deki 10 grup; tablo onun PLAN.md §2.1'inde). |
+| **v0.2** | 1.21 → 26.4. Ekranda Envanter'in gruplarına dayanır, ama 1.21.4 ile 1.21.5 bizde ayrı jar (11 jar); ayrıntı §11.1. |
 
 Yapı Ekranda Envanter ile aynı: Gradle 9.9.3 (wrapper) + Kotlin DSL, Fabric Loom 1.19.7, Stonecutter 0.10.1 +
 `loom-back-compat` 0.4.3, Fabric Loader 0.20.1, Fabric API `0.161.1+26.2`, Java 25.
@@ -253,7 +253,8 @@ gösterdi (boş envanterde bile kısalıyordu; durum çubuğu itmesiyle birleşi
 - **En az bir büyü** (`core/LineLimiter`): yer olmasa da en az bir büyü gösterilir, liste asla yalnızca "+K daha"
   olmaz. Bu yüzden çok sıkışık durumda (427×240, tam zırh + emilim + dolu envanter) blok panele ~3 px girebilir.
 
-**v0.2'ye öneri (değişmedi):** `ObjectShare` ile haberleşme; yansıtmanın yerini alır, onaysız yapılmaz.
+**v0.2'ye öneri:** `ObjectShare` ile haberleşme; yansıtmanın yerini alır. Ekranda Envanter'de de değişiklik
+gerektirdiği için ayrı iş (§11.6), onaysız yapılmaz.
 
 ### 5.2.1 Referans karşılaştırma (yalnızca görsel)
 
@@ -408,16 +409,7 @@ Her adım `./test.sh` geçince commit (Türkçe mesaj). Push/release kuralları 
    dosyası yok; görüntülerde kişisel bilgi ve PNG üst verisi yok. Açıldıktan sonra README bağlantıları oturumsuz 200,
    oturumsuz indirilen jar'ın SHA-256'sı doğru. Konu etiketleri: minecraft, fabric, fabric-mod, minecraft-mod, hud.
 
-**v0.2 (1.21 → 26.4) — yapılacaklar**
-- [ ] Düğümler Ekranda Envanter'in sırasıyla: 26.4 → 26.3 → 26.1 → 1.21.11 → … → 1.21; her düğümde `./test.sh`,
-      oyun testleri ve `gametest-max`. Ayrıntı Ekranda Envanter PLAN.md §2.2.
-- [ ] Bilinen farklar `compat/` içinde: HUD kaydı (1.21.4–1.21.5 katman API'si; 1.21–1.21.3'te `HELD_ITEM_TOOLTIP`
-      yok → `compat/mixin/` içinde küçük mixin), büyü bileşenleri (1.21'den beri var), tuş/ekran olayları
-      (26.3+ SDL: `InputConstants`).
-- [ ] Durum çubuğu kuralını (`core/StatusBars`) her sürümün vanilya koduyla karşılaştır.
-- [ ] Ekranda Envanter ile birlikte testi (`gametest-birlikte`, a–g senaryoları) her düğümde.
-- [ ] (İsteğe bağlı, onayla) Ekranda Envanter ile `ObjectShare` haberleşmesi; yansıtmanın yerini alır (§5.2).
-- [ ] Her sürüm için jar + `SHA256SUMS.txt`, README indirme tablosu, CHANGELOG; release (**onayla**).
+**v0.2 (1.21 → 26.4)**: plan, aşamalar, test planı ve ilerleme **§11**'de (onaylandı, `v0.2` dalında).
 
 ---
 
@@ -472,3 +464,273 @@ büyü her zaman, yalnızca "+K daha" asla; Ekranda Envanter okunamazsa tek uyar
 5. **Ctrl+B:** Ctrl basılıyken B'yi yok sayalım mı (anlatıcı kısayoluyla çakışmasın)? (Öneri: evet.)
 6. **Renk seçenekleri:** her renk için ~10 hazır renkli döngülü düğme yeterli mi, yoksa serbest RGB/hex girişi de olsun mu?
    (Öneri: hazır renkler; serbest renk yalnız JSON'dan.)
+
+---
+
+## 11. v0.2 planı: Minecraft 1.21 → 26.4 (2026-12-12'de onaylandı; kararlar §11.12)
+
+Kaynak (2026-12-12): Ekranda Envanter v0.2.0 (PLAN.md §2, §7 adım 10–11; `build.gradle.kts`, `GuiMixin`,
+`gametest/legacy/`) ve `~/.gradle` önbelleğindeki (Ekranda Envanter'den kalan) Mojang adlı oyun jar'ları ile
+Fabric API jar'ları. Sınıflar `javap` ile **salt okunarak** karşılaştırıldı; hiçbir şey indirilmedi.
+Aşağıda "✔" ile işaretli farklar bu yolla doğrulandı, "?" olanlar uygulama sırasında doğrulanacak.
+
+### 11.1 Sürüm listesi (11 düğüm = 11 jar)
+
+Ekranda Envanter'in 10 grubu temel alındı. **Tek fark:** EE 1.21.4 ile 1.21.5'i tek jar yaptı (onun derlenmiş
+sınıfları iki sürümde bayt bayt aynıydı), bizde olmaz: 1.21.5'te büyü gizleme bileşeni (`TOOLTIP_DISPLAY`) ve
+`Inventory.getSelectedItem()` geliyor, 1.21.4'te `HIDE_TOOLTIP` + `ItemEnchantments.showInTooltip` ve
+`getSelected()` var ✔. Bu yüzden 1.21.4 ve 1.21.5 ayrı düğüm olur (soru 1'de 1.21.2–1.21.4 birleştirme denemesi önerisi var).
+
+| # | Düğüm | `fabric.mod.json` aralığı | Jar başlığı (`mod.mc_title`) | Java | Fabric API (derleme) | Loader (min) | En yüksek sürüm testi | EE jar'ı (birlikte testi) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `1.21-fabric` | `>=1.21 <=1.21.1` | 1.21-1.21.1 | 21 | 0.116.19+1.21.1 | 0.15.11 | 1.21.1 | `+mc1.21-1.21.1` |
+| 2 | `1.21.2-fabric` | `>=1.21.2 <=1.21.3` | 1.21.2-1.21.3 | 21 | 0.114.1+1.21.3 | 0.16.8 | 1.21.3 | `+mc1.21.2-1.21.3` |
+| 3 | `1.21.4-fabric` | `1.21.4` | 1.21.4 | 21 | 0.119.4+1.21.4 | 0.16.9 | (tek sürüm; ara adlı jar) | `+mc1.21.4-1.21.5` |
+| 4 | `1.21.5-fabric` | `1.21.5` | 1.21.5 | 21 | 0.128.2+1.21.5 | 0.16.10 ✔ | (tek sürüm; ara adlı jar) | `+mc1.21.4-1.21.5` |
+| 5 | `1.21.6-fabric` | `>=1.21.6 <=1.21.8` | 1.21.6-1.21.8 | 21 | 0.128.2+1.21.6 | 0.16.13 | 1.21.8 | `+mc1.21.6-1.21.8` |
+| 6 | `1.21.9-fabric` | `>=1.21.9 <=1.21.10` | 1.21.9-1.21.10 | 21 | 0.134.1+1.21.9 | 0.17.0 | 1.21.10 | `+mc1.21.9-1.21.10` |
+| 7 | `1.21.11-fabric` | `1.21.11` | 1.21.11 | 21 | 0.141.7+1.21.11 | 0.17.3 | (tek sürüm; ara adlı jar) | `+mc1.21.11` |
+| 8 | `26.1-fabric` | `~26.1` | 26.1-26.1.2 | 25 | 0.155.4+26.1.2 | 0.18.4 | 26.1.2 | `+mc26.1-26.1.2` |
+| 9 | `26.2-fabric` ← v0.1 | `~26.2` | 26.2 | 25 | 0.161.1+26.2 | 0.18.4 | — | `+mc26.2` |
+| 10 | `26.3-fabric` | `~26.3` | 26.3 | 25 | 0.169.0+26.3 | 0.19.3 | — | `+mc26.3` |
+| 11 | `26.4-fabric` | `~26.4` | 26.4 | 25 | 0.169.3+26.4 | 0.20.0 | — | `+mc26.4` |
+
+- Değerler EE'nin `stonecutter.properties.toml`'undan alındı. 1.21.5 satırı yeni: Fabric API 0.128.2+1.21.5'in kendi
+  `depends` alanı loader ≥ 0.16.10 istiyor ✔. Bütün bu Fabric API ve Minecraft sürümleri önbellekte zaten var ✔.
+- `stonecutter.properties.toml`'a düğüm başına `test.max_mc`, `test.max_fabric_api` (EE'deki gibi) ve yeni
+  `test.ee_title` (birlikte testinde hangi EE jar'ının kullanılacağı; 1.21.4 ve 1.21.5 aynı EE jar'ını kullanır) eklenir.
+- 26.4.1 bugün yalnızca RC; desteklenmez (`~26.4` 26.4.x'i kapsar, yayımlanınca denenir).
+
+### 11.2 Sürüm farkları (bizim kodu etkileyenler)
+
+| Konu | 1.21–1.21.1 | 1.21.2–1.21.3 | 1.21.4 | 1.21.5 | 1.21.6–1.21.8 | 1.21.9–1.21.10 | 1.21.11 | 26.1 | 26.2 | 26.3 | 26.4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Eşya adı HUD parçası (Fabric) ✔ | yok | yok | yok (`HOTBAR_AND_BARS` katmanının içinde) | aynı | `HELD_ITEM_TOOLTIP` | ← | ← | ← | ← | ← | ← (+ `update`) |
+| Vanilya adı çizen yöntem ✔ | `Gui.renderSelectedItemName(GuiGraphics)` | ← | ← | ← | ← | ← | ← | `Gui.extractSelectedItemName` | `Hud.extract…` | ← | ← |
+| Sayaç alanı ✔ | `Gui.toolHighlightTimer` | ← | ← | ← | ← | ← | ← | ← | `Hud.toolHighlightTimer` | ← | ← |
+| Ad çizimi ✔ | `drawStringWithBackdrop` | ← | ← | ← | ← | ← | ← | `textWithBackdrop` | ← | ← | ← |
+| Çizim yığını ✔ | `PoseStack` (3B) | ← | ← | ← | `Matrix3x2fStack` (2B) | ← | ← | ← | ← | ← | ← |
+| İpucunda gizleme ✔ | `HIDE_TOOLTIP` + `ItemEnchantments.showInTooltip` (paket içi alan; `withTooltip(bool)` açık) | ← | ← | `TOOLTIP_DISPLAY` | ← | ← | ← | ← | ← | ← | ← |
+| Seçili eşya ✔ | `getSelected()` | ← | ← | `getSelectedItem()` | ← | ← | ← | ← | ← | ← | ← |
+| Hava kabarcığı ✔ | `renderPlayerHealth` içinde | ayrı `renderAirBubbles` | ← | ← | ← | ← | ← | `extractAirBubbles` | ← | ← | ← |
+| Saldırı menzili (`ATTACK_RANGE`) ✔ | yok | yok | yok | yok | yok | yok | var | ← | ← | ← | ← |
+| Anlatıcı kısayolu (Cmd/Ctrl+B) ✔ | `Screen.hasControlDown()` | ← | ← | ← | ← | `InputQuirks` | ← | ← | ← | ← | ← |
+| Pencere ✔ | GLFW, `Window.getWindow()` | ← | ← | ← | ← | GLFW, `handle()` | ← | ← | ← | **SDL** | SDL |
+| Tuş/ekran olayları, `GuiGraphics` adı, `ResourceLocation`/`Identifier`, `KeyBindingHelper`/`KeyMappingHelper`, ekran `render`/`extractRenderState` | EE PLAN §2.2 ve EE `compat/` ile aynı; o dallar kopyalanır | | | | | | | | | | |
+
+Değişmeyenler ✔ (1.21 ile 26.2 karşılaştırıldı): sayaç kuralı ve saydamlık formülü (`timer × 256 / 10`, en çok 255),
+adın yeri (`guiHeight − 59`, yaratıcıda +14), büyü bileşenleri (`ENCHANTMENTS`, `STORED_ENCHANTMENTS`),
+`EnchantmentTags.TOOLTIP_ORDER` / `CURSE`, `Enchantment.description()`. 1.21'de saklanan büyüler de bileşen olarak
+çiziliyor; `HIDE_ADDITIONAL_TOOLTIP` onları gizlemiyor ✔ (bizim kural da gizlememeli).
+
+### 11.3 Eşya adını sarma: her sürümde aynı davranış
+
+Hedef her sürümde aynı: vanilya ad çizimi bir `Runnable` olarak `EnchantmentHud.render(canvas, mc, vanillaName)`'e
+verilir (liste yoksa vanilya olduğu gibi çizilir). Değişen yalnızca kanca (`fabric/` ve `compat/mixin/` içinde):
+
+| Sürüm | Kanca |
+|---|---|
+| 26.4 | `replaceElement(HELD_ITEM_TOOLTIP, vanilla -> new HudElement(){…})`: `update(delta)` **her zaman** vanilyaya iletilir (EE'de öğrenildi), çizim `extractRenderState(g)` içinde. |
+| 26.1–26.3 | Bugünkü kod: `extractRenderState(g, delta)` sarmalayıcısı. |
+| 1.21.6–1.21.11 | Aynı sarmalayıcı, yöntem adı `render(g, delta)`. |
+| 1.21–1.21.5 | **Küçük mixin** `compat/mixin/SelectedItemNameMixin` (yalnızca bu üç jar'da listelenir; EE'deki gibi şablon `ekrandabuyuler.mixins.json` + `${mixins}`, dosya diğer sürümlerde tümüyle yorum satırı). `Gui.renderHotbarAndDecorations` içindeki `renderSelectedItemName(g)` çağrısı MixinExtras `@WrapOperation` ile sarılır: `EnchantmentHud.render(…, () -> original.call(gui, g))`. Böylece Fabric sarmalayıcısıyla aynı biçim olur; başka modların sarmalayıcılarıyla zincirlenir, pose itme/geri alma tek yerde kalır. MixinExtras Fabric Loader ≥ 0.15'e gömülü (? 0.15.11'de `@WrapOperation` var mı, ilk iş olarak denetlenir; yoksa yedek: `@Inject(HEAD, cancellable)` + `@Invoker` + yeniden giriş bayrağı, `try/finally` içinde pose). 1.21.4–1.21.5'te Fabric katman API'si de var ama adı ayrı katman olmadığı için kullanılmaz. |
+
+- Zamanlayıcı her sürümde `core/HighlightTimer` (tek kural). Mixin olan sürümlerde de vanilya alanı okunmaz;
+  böylece davranış ve testler her sürümde aynı kalır.
+- **Sayaç eşleşmesi testi (her düğümde):** `TimerSyncTest` (eski sürümlerde eşdeğeri) her tikte bizim değerimizi
+  vanilyanın özel alanıyla karşılaştırır: `Gui.toolHighlightTimer` (≤ 26.1) ya da `Hud.toolHighlightTimer` (≥ 26.2).
+  Alan yalnızca testte okunur (oyun testi kaynak kümesinde `@Accessor` mixin'i ya da yansıtma; sınıf adı
+  `gametest/compat/TestCompat` içinde). Senaryolar v0.1'deki gibi: yuva değişimi, boş el, aynı tür+ad başka yığın,
+  ad değişimi, hasar değişimi, duraklatma, bildirim süresi ×2,5, eşya atma. Beklenen: 0 fark.
+- **Kanca çalışıyor mu:** her karede sarmalayıcının çağrıldığı sayılır; büyülü kılıç seçilince `lastLayout` dolu ve
+  kare sayacı artıyor olmalı (mixin sessizce uygulanmazsa ya da Fabric öğesi yeniden adlandırılırsa yakalar).
+- **Vanilyayı bozmama:** büyüsüz eşyada mod açık/kapalı iki görüntü piksel piksel aynı (v0.1'deki `buyusuz`).
+
+### 11.4 Sürüme göre kurallar (her düğümde test edilir)
+
+**Gizli büyüler** (`core/TooltipVisibility` aynı kalır; yalnızca okuma `compat/Enchantments` içinde koşullu):
+- ≥ 1.21.5: bugünkü kod (`TOOLTIP_DISPLAY`: `hideTooltip`, `hiddenComponents`).
+- 1.21–1.21.4: tüm ipucu gizli = `stack.has(HIDE_TOOLTIP)`; büyüler gizli = `showInTooltip` yanlış. Alan paket
+  içi olduğu için mixin'siz yol: `ench.equals(ench.withTooltip(true))` (? `equals` bayrağı karşılaştırıyor mu,
+  denetlenir; değilse `compat/mixin/` içinde tek satırlık salt okunur `@Accessor`). Aynı kural saklanan büyülere de.
+- Test: büyüleri gizlenmiş kılıç, saklanan büyüleri gizlenmiş kitap, tüm ipucu gizli, ve `HIDE_ADDITIONAL_TOOLTIP`
+  olan kitap (liste **görünmeli**, vanilya ipucuyla aynı). Eşyalar komutla değil kodla kurulur (`gametest/TestItems`,
+  sürüm farkı `TestCompat` içinde); komut sözdizimi 1.21.5'te değişti.
+
+**Durum çubukları** (`core/StatusBars`): her düğümde vanilya `renderPlayerHealth` / `renderArmor` /
+`renderAirBubbles` / `renderVehicleHealth` bytecode'u 26.2 kuralıyla karşılaştırılır. Bilinen olası fark:
+1.21–1.21.1'de kabarcık kodu `renderPlayerHealth` içinde ✔ (görünme koşulu ve yeri farklı olabilir; 1.21.2'de
+kabarcıkların patlama/boş hali geldi). Fark çıkarsa kural `core/` içinde koşulsuz kalır, sürüme göre değişen değer
+`compat/HudState`'ten parametre olarak verilir (JUnit ile iki hali de test edilir).
+- Test senaryoları (her düğümde, 427×240 ve 1920×1080/GUI 4): 08 tam elmas zırh + su altı + emilim X (3 kalp
+  sırası, zırh, kabarcık), **yeni** binek: canı 30 kalp olan ata binilmiş (sağ sütunda 3 sıra binek canı),
+  yaratıcı (çubuk yok, ad 14 px aşağı). Kodla denetlenen: sütun üst kenarları, çizilen bloğun onların üstünde kalması,
+  satır sayısı.
+
+**En az bir büyü:** yer olmasa da 1 büyü + "+K daha". Her düğümde Ekranda Envanter'e bağlı olmadan denenir:
+oyun testinde `InventoryModPanels.of(…)` ekranın tamamını kaplayan **sahte panel** veren bir test sınıfına
+yöneltilir (oda = 0) → tam olarak 1 büyü + "+K daha", lanet varsa o büyü lanettir. Birlikte testinde ayrıca h
+senaryosu (aşağıda).
+
+**Saldırı göstergesi** (`compat/HudState.fullAttackIndicator`): menzil denetimi yalnızca ≥ 1.21.11 (`ATTACK_RANGE`);
+öncesinde vanilya koşulu menzilsiz (? her sürümde `renderCrosshair` ile karşılaştırılır). Görüntü 16 her düğümde.
+
+**Tuş B:** her sürümün `Options` varsayılanlarında B'nin boş olduğu, F3+B'nin B tıklamasını iptal ettiği ve
+anlatıcı kısayolu (< 1.21.9: `Screen.hasControlDown()`, macOS'ta Cmd) `javap` ile denetlenir; `ctrl-b` testi her düğümde.
+
+### 11.5 Yapı (EE'den kopyalanır)
+
+- `settings.gradle.kts`: 11 düğüm (26.4 → 1.21), `vcsVersion = "26.2-fabric"`, `-max` düğümü (`ekranda.maxOf`,
+  `ekranda.maxMc`).
+- `build.gradle.kts`: `-max` düğümü (kod derlemez, grubun dağıtılacak jar'ını en yüksek sürümde yükler),
+  < 1.21.4'te `gametest/legacy/` düzeneği (Fabric istemci oyun testi API'si ilk kez 1.21.4'te), mixin listesi şablonu
+  (< 1.21.6), Mod Menu düğüm başına (`deps.modmenu`).
+- `test.sh`: `gametest-max <düğüm>`, `gametest-birlikte` her düğümde ve `-max` düğümünde (EE jar'ı `test.ee_title`'dan;
+  `EKRANDA_ENVANTER_JAR` / `EKRANDA_ENVANTER_DIR` yine geçerli), **yeni** `./test.sh tum-surumler`: bütün düğümlerde
+  `check` + `gametest` + `gametest-max` + `gametest-birlikte` + `gametest-modmenu`, sonunda Türkçe özet tablosu
+  (düğüm × test: geçti/kaldı, sayaç farkı, satır sayıları).
+- `build.sh all` → 11 jar + tek `SHA256SUMS.txt`.
+- `compat/`: EE'deki `McCompat`, `ModScreen`, `Widgets`, `IntSlider` sürüm dalları; bizim `GuiCanvas` (yazı, arka
+  planlı yazı, pose: `PoseStack.pushPose/translate(x,y,z)/popPose` ↔ `Matrix3x2fStack`), `Enchantments`, `HudState`.
+- `gametest/compat/TestCompat` (+ eski sürümlerde `LegacyCompat`): EE'deki farklar (`getClientWorld`/`getClientLevel`,
+  `withTickDelta`/`withDeltaTicks`, sohbet/bildirim temizleme), sayaç alanının sınıfı, eşya kurma.
+- CLAUDE.md onaydan sonra 0. aşamada güncellenir (mixin kuralı: "1.21–1.21.5'te tek mixin", düğümler, komutlar).
+
+**Test penceresi öne gelmesin (her sürüm):**
+- GLFW sürümleri (1.21 → 26.2): bugünkü `WindowFocusSetup` (`GLFW_COCOA_MENUBAR` kapalı) + `WindowFocusMixin`
+  (`GLFW_FOCUS_ON_SHOW` kapalı); pencere tutamacı < 1.21.9 `getWindow()`, sonra `handle()` (`TestCompat`).
+  Eski sürüm düzeneği de aynı oyun testi modunu yüklediği için mixin orada da çalışır.
+- SDL sürümleri (26.3, 26.4): GLFW çağrıları etkisiz. Yerine SDL ipuçları: `SDL_HINT_MAC_BACKGROUND_APP = "1"`
+  (GLFW menü çubuğu ipucunun karşılığı) ve `SDL_HINT_WINDOW_ACTIVATE_WHEN_SHOWN = "0"`. 26.3 `Window` sınıfı
+  `SDLHints.SDL_SetHint` kullanıyor ✔; ipucunun `SDL_Init`'ten önce verilmesi gerekir (? ön başlatmada mı, yoksa
+  `Window` kurucusunun başında mı; oyunun kendi ipuçlarını ezmediği denetlenir). Yalnızca gametest kaynak kümesinde.
+- **Otomatik denetim (yeni):** `test.sh` oyun testi sürerken her saniye ön plandaki uygulamayı `lsappinfo front`
+  ile okur (izin gerektirmez); test penceresi bir kez bile öne gelirse özet tabloda "pencere öne geldi" yazar.
+
+### 11.6 Ekranda Envanter ile birlikte
+
+- **Bugün (v0.2'de kalır):** `EkrandaEnvanter.HUD.lastRects()` yansıtmayla. EE'nin kendi sınıfları karartılmadığı
+  için 1.21.x jar'larında da aynı adla okunur; yine de her düğümde test edilir. Okunamazsa tek uyarı + panel yok sayılır.
+- **Birlikte testi her düğümde, o sürümün EE jar'ıyla** (`../EkrandaEnvanter/dist/` içinde 10 jar'ın hepsi hazır ✔):
+  a–e (satır sayıları a5 b3 c3 d2 e5), f–g (yerleşim düzenleyicide gerçek fare sürüklemesi; eski sürümlerde ekran fare
+  yöntemleriyle, EE'nin `LegacySettingsTest`'i gibi), **yeni h**: panel adın tam üstüne sürüklenir → en az bir büyü;
+  bozuk okuyucu → tek uyarı. EE 1.21–1.21.3'te kendi `GuiMixin`'ini kullanıyor (`renderCameraOverlays`,
+  `renderEffects`); bizim mixin başka yöntemde, çakışma beklenmez (yine de birlikte testi bunu da denetler).
+- **Ayrı iş (EE'de de değişiklik gerektirir, şimdi yapılmaz): Fabric `ObjectShare`.**
+  Fabric Loader'ın mod arası paylaşım alanı (`FabricLoader.getInstance().getObjectShare()`, bütün hedef loader'larda var).
+  - EE kendi `onInitializeClient`'inde koyar: anahtar `ekrandaenvanter:hud_rects_v1`, değer yalnızca JDK
+    türleriyle `Supplier<List<Map<String, Object>>>` (her öğe: `id`, `x`, `y`, `width`, `height`; envanter paneli için
+    doğrudan **dolu yuvaların kapladığı alan**). Ortak sınıf yok, derleme bağımlılığı yok, ad değişikliğinden etkilenmez.
+  - Biz `objectShare.whenAvailable("ekrandaenvanter:hud_rects_v1", …)` ile alırız (yükleme sırasından bağımsız).
+    Anahtar yoksa (EE 0.1.x / 0.2.0) bugünkü yansıtma yedek olarak kalır. `core/InventoryArea`'daki EE'nin yuva
+    düzeni bilgisi (sütun/satır/yuva boyu) gereksiz olur; kırılganlığın asıl kaynağı o.
+  - İsteğe bağlı simetri: biz de `ekrandabuyuler:block_v1` (son çizilen blok) koyarız; EE ileride bizden kaçabilir.
+  - Sıra: önce EE v0.3.0 (10 jar, anahtar eklenir), sonra bizde okuyucu + iki yolun da (ObjectShare ve yansıtma)
+    birlikte testleri. **Onayla ve v0.2.0 yayımlandıktan sonra.**
+
+### 11.7 Test planı (her düğümde)
+
+| Test | Ne denetler | 1.21–1.21.3 | 1.21.4+ |
+|---|---|---|---|
+| `./test.sh check` | dil, sabit metin, kişisel yol, JUnit (`core/` aynı, sürüm farkı parametreleri dahil), derleme + oyun testi derlemesi | ✔ | ✔ |
+| Sayaç eşleşmesi | bizim sayaç = vanilya alanı, her tik, 0 fark (§11.3) | eski düzenekte | `TimerSyncTest` |
+| Ekran görüntüleri + kodla denetim | 3/7 büyü, lanet üstte, "+K daha", kitap, solma (saydamlık 128), GUI 2/4, 427×240 | eski düzenekte | `HudScreenshotTest` |
+| Gizli büyüler | sürümün kendi gizleme yöntemiyle 4 eşya (§11.4) | ✔ | ✔ |
+| Durum çubukları | 08 (zırh+kabarcık+3 kalp sırası), binek canı, yaratıcı (§11.4) | ✔ | ✔ |
+| En az bir büyü | sahte tam ekran panel → 1 büyü + "+K daha" | ✔ | ✔ |
+| Büyüsüz / kapalı | görüntü vanilyayla piksel piksel aynı | ✔ | ✔ |
+| Ayar ekranı + B | B gerçekten basılır, kaydırıcı, renk düğmesi, dosya diskten okunur, Ctrl/Cmd+B açmaz | ekran fare yöntemleriyle | `SettingsScreenTest` |
+| `gametest-max` | dağıtılacak jar grubun en yüksek sürümünde (tek sürümlü 1.21.x'te ara adlı jar) | ✔ | ✔ |
+| `gametest-birlikte` | o sürümün EE jar'ıyla a–h + bozuk okuyucu | ✔ | ✔ |
+| `gametest-modmenu` | Mod Menu girişi ayar ekranını açıyor | ✔ | ✔ |
+| Pencere odağı | `lsappinfo` ile öne gelmedi | ✔ | ✔ (26.3+ SDL) |
+
+- `ReferansTest` yalnızca 26.2'de kalır (referans jar'lar 26.2).
+- Her düğümün görüntüleri `build/ekran-goruntuleri/<düğüm>[-max|-birlikte|-modmenu]/`; aynı senaryonun 11 sürümdeki
+  görüntülerini yan yana koyan bir karşılaştırma görseli (`scripts/karsilastir.py` genişletilir) ile ben bakarım.
+- Tahmini süre: düğüm başına 5 oyun testi × ~2–4 dk → `tum-surumler` ~2,5–3,5 saat; test pencereleri arka planda açılır.
+- Elle kontrol (KONTROL.md, kullanıcı): her grubun en az bir sürümünde kendi profilinde (jar'ı kullanıcı koyar).
+
+### 11.8 Aşamalar (her aşama `./test.sh` + o düğümün oyun testleri geçince commit; EE'deki sıra: yeniden eskiye)
+
+0. Yapı: 11 düğüm, toml, `-max`, mixin şablonu (boş), `test.sh` (`gametest-max`, birlikte her düğüm, odak denetimi,
+   `tum-surumler`), `build.sh all`, CLAUDE.md. Mod Menu sürümleri (onay sonrası indirilir). 26.2 testleri yeniden geçer.
+1. **26.4**: `update()` iletimi, ekran yöntemlerinde fare/delta yok, `InputConstants.Type.KEYBOARD`, SDL odak ipuçları.
+2. **26.3**: SDL odak ipuçları burada da; `KEYBOARD`.
+3. **26.1**: `Gui`/`Hud` ayrımı yok (`Gui.toolHighlightTimer`, `setScreen`/`screen`).
+4. **1.21.11**: karartılmış ilk sürüm, Java 21, `GuiGraphics`, `render(g, delta)`, `drawStringWithBackdrop`,
+   `drawString`, `KeyBindingHelper`, ara adlı jar testi.
+5. **1.21.9**: `ResourceLocation`, `Window.handle()`, `submitOutline` vb. EE dalları.
+6. **1.21.6**: ilk `HELD_ITEM_TOOLTIP`; `InputQuirks` yok → `Screen.hasControlDown()`; `getWindow()`; tuş kategorisi düz metin.
+7. **1.21.5**: mixin başlar (`@WrapOperation`), `PoseStack`.
+8. **1.21.4**: eski gizleme (`HIDE_TOOLTIP`, `showInTooltip`), `getSelected()`; Fabric oyun testi API'sinin olduğu son sürüm.
+9. **1.21.2**: eski oyun testi düzeneği (`gametest/legacy/`, EE'den uyarlanır). 1.21.2–1.21.4 birleştirme denemesi (soru 1).
+10. **1.21**: kabarcık kuralı (`renderPlayerHealth` içinde), eski düzenek.
+11. Bitiş: `./test.sh tum-surumler` temiz, `./build.sh all` (11 jar + SHA256SUMS), README (TR+EN) "hangi sürüme hangi
+    dosya" tablosu, CHANGELOG 0.2.0, KONTROL.md, `mod.version = 0.2.0`. Release **onayla**.
+12. (Ayrı iş, onayla) ObjectShare (§11.6).
+
+### 11.9 İndirmeler
+
+Önbellekte zaten olanlar ✔: Minecraft 1.21 → 26.4 ve en yüksek sürümleri (1.21.1, 1.21.3, 1.21.5, 1.21.8, 1.21.10,
+26.1.2; varlıklar dahil, ~5 GB Loom önbelleği), 13 Fabric API sürümünün hepsi, JDK 21 (`~/.gradle/jdks`).
+**Yeni indirilecek tek şey:** 10 düğüm için Mod Menu jar'ı (TerraformersMC Maven, her biri ~1 MB, yalnızca
+`modCompileOnly` + `gametest-modmenu`; jar'a girmez). Sürüm numaraları Modrinth'ten bakılıp toml'a yazılır.
+**Onay olmadan indirilmez.** Loom'un düğüm başına üreteceği yerel dosyalar (birleştirilmiş/eşlenmiş jar) indirme değildir.
+
+### 11.10 Riskler
+
+1. **Mixin (1.21–1.21.5):** başka bir HUD modu aynı yöntemi iptal ederse liste çizilmez (çökme yok). `@WrapOperation`
+   0.15.11'de yoksa yedek yol (§11.3) ya da 1.21 düğümünde loader alt sınırını yükseltmek (soru 3).
+2. **Eski gizleme alanı paket içi** (1.21–1.21.4): `withTooltip` eşitlik hilesi tutmazsa tek `@Accessor` gerekir.
+3. **Durum çubuğu kuralı sürüme göre farklı** olabilir (özellikle 1.21–1.21.1 kabarcıkları); fark parametreyle çözülür.
+4. **Eski oyun testi düzeneği (1.21–1.21.3)** en büyük iş: Fabric API yok, EE'nin `LegacyContext`'i uyarlanır;
+   kararsız (zamanlamaya bağlı) test riski. Sayaç testi tik tik ilerlemeyi gerektirir.
+5. **SDL odak ipucu** 26.3+'ta oyunun kendi `SDL_SetHint` çağrılarıyla ezilebilir; olmazsa yalnızca uyarı (test geçer,
+   özet "pencere öne geldi" der) ve kullanıcıya sorulur.
+6. **11 jar** (EE 10): README tablosu iki modda farklı satır sayısı gösterir; oyuncu için 1.21.4 ve 1.21.5 ayrı dosya.
+7. **Yansıtma** EE'nin gelecekteki bir sürümünde kırılabilir (çökme yok, tek uyarı); kalıcı çözüm ObjectShare.
+8. **Süre:** her düğümde 5 oyun testi; toplam birkaç saat oyun penceresi açılıp kapanır (öne gelmez).
+9. **Fabric API eşleşmesi:** oyuncunun Fabric API'si en az derlemedeki sürüm olmalı; README'de not.
+
+### 11.11 Sorular (arşiv; cevaplar §11.12)
+
+1. **Jar sayısı:** 1.21.4 ve 1.21.5 ayrı (zorunlu fark) → 11 jar. 1.21.2–1.21.4'ün tek jar olmasını (iki sürüme
+   karşı derlenen sınıflar bayt bayt aynıysa ve jar 1.21.4'te oyun testinden geçerse) deneyeyim mi?
+   (Öneri: evet dene; tutmazsa 11 jar.)
+2. **Mod Menu:** 10 düğüm için Mod Menu jar'ları (~10 × 1 MB) indirilsin mi? (Öneri: evet; yalnızca derleme ve test.)
+3. **1.21–1.21.5 mixin'i:** MixinExtras `@WrapOperation` (Fabric Loader'a gömülü) kabul mü; 0.15.11'de yoksa yedek
+   `@Inject` + `@Invoker` mi, yoksa 1.21 jar'ında loader alt sınırını yükseltmek mi? (Öneri: `@WrapOperation`,
+   olmazsa `@Inject` + `@Invoker`; loader alt sınırı değişmesin.)
+4. **Eski sürüm (1.21–1.21.3) test kapsamı:** 1.21.4+ ile aynı denetimler mi? (Öneri: evet; ayar ekranı ve
+   sürükleme testleri ekran fare yöntemleriyle, EE'deki gibi.)
+5. **ObjectShare:** v0.2.0'dan sonra ayrı iş olarak (önce EE v0.3.0) yapalım mı? (Öneri: evet, v0.2.0'dan sonra.)
+6. **Binek senaryosu ve pencere odağı denetimi** (`lsappinfo`) yeni test olarak eklensin mi? (Öneri: evet, ikisi de.)
+7. **Yayın:** tek `v0.2.0` release'i, 11 jar + `SHA256SUMS.txt` (EE gibi). (Öneri: evet; release yine onayla.)
+
+### 11.12 Kararlar ve ek kurallar (2026-12-12, kullanıcı onayı)
+
+Yedi soruda öneriler kabul:
+1. 1.21.2–1.21.4 tek jar **denenir** (tutmazsa 11 jar).
+2. Mod Menu jar'ları indirilir (yalnızca derleme ve test; jar'a girmez).
+3. Mixin `@WrapOperation`, olmazsa yedek (`@Inject` + `@Invoker`). **Fabric Loader alt sınırları EE'nin sürüm
+   gruplarındakiyle aynı kalır** (1.21.5 düğümü kendi Fabric API'sinin istediği 0.16.10).
+4. 1.21–1.21.3'te de 1.21.4+ ile aynı denetimler.
+5. ObjectShare v0.2.0'dan sonra ayrı iş.
+6. Binek senaryosu ve pencere öne gelme denetimi eklenir.
+7. Tek `v0.2.0` release'i (yine ayrıca onayla).
+
+Ek kurallar:
+- **Dal:** v0.2 çalışması `v0.2` dalında yapılır ve o dala push edilir. `main`'e birleştirme release onayıyla birlikte.
+- **Test sıklığı:** geliştirirken yalnızca üzerinde çalışılan düğümün testleri çalıştırılır. `./test.sh tum-surumler`
+  tam turu yalnızca sonda (gerekirse bir kez de ortada).
+- **Elle kontrol listesi:** sonda `KONTROL-v0.2.md` (kısa): **1.21.1** (kullanıcının Modrinth'teki "Ekranda Envanter
+  1.21 Test" profili; profile kullanıcı kendisi jar koyar, biz dokunmayız) ve **26.4** için ayrı bölümler.
+- **Durma noktası:** 0. aşama + 26.4 bitince dur; 26.4 görüntüleri (hayatta kalma, 7 büyü, gizli büyü, birlikte,
+  zırh+kalp) ve test sonuçları gösterilir. Onaydan sonra kalan düğümlere durmadan devam. Plan dışı durumlar
+  (SDL pencere ayarı tutmazsa, ek mixin gerekirse) §11.13'e kısa not düşülür ve devam edilir; yalnızca geri dönülmez
+  ya da kullanıcı kararı gerektiren durumda durulur.
+
+### 11.13 İlerleme ve plan dışı notlar
+
+(Aşama bitince buraya yazılır.)
