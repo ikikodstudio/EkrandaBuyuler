@@ -6,6 +6,12 @@
   "description": "Lists the enchantments of the held item right under its name above the hotbar.",
   "authors": ["ikikodstudio"],
   "license": "MIT",
+  "icon": "assets/ekrandabuyuler/icon.png",
+  "contact": {
+    "homepage": "https://github.com/ikikodstudio/EkrandaBuyuler",
+    "sources": "https://github.com/ikikodstudio/EkrandaBuyuler",
+    "issues": "https://github.com/ikikodstudio/EkrandaBuyuler/issues"
+  },
   "environment": "client",
   "entrypoints": {
     "client": [

@@ -369,8 +369,15 @@ Her adım `./test.sh` geçince commit (Türkçe mesaj). Push/release kuralları 
      Ekranda Envanter'in o karede çizdiği paneller (`EkrandaEnvanter.HUD.lastRects()`, yansıtmayla; derleme
      bağımlılığı yok) ile bizim blok kesişmiyor. Görüntüler `15-birlikte-gui2`, `15-birlikte-gui4`.
      Ekranda Envanter yüklüyken `HudScreenshotTest` atlanır (tavan farklı); diğer oyun testleri onunla da geçiyor.
-6. Simge (§8'deki 3 fikirden kullanıcının seçtiği), README (TR + EN, dürüst not), CHANGELOG, KONTROL.md, jar `dist/`.
-   Kullanıcı gerçek oyunda denedikten sonra `v0.1.0` etiketi + GitHub release (**onayla**).
+6. ✅ Simge, README (TR + EN, dürüst not), CHANGELOG, KONTROL.md, jar `dist/`.
+   - Simge: kullanıcı 3. seçeneği (parlayan kılıç + "V" rozeti) seçti, zemin Ekranda Envanter simgesindeki gibi
+     gökyüzü + çimen + toprak (aynı aile). Küçük boyda okunsun diye kılıç ve rozete 1 px koyu dış çizgi, kıvılcımlar
+     beyaz. `docs/simge-secenekleri/secenek-3b.png` → `assets/ekrandabuyuler/icon.png` (128×128); öteki seçenekler ve
+     karşılaştırmalar `docs/simge-secenekleri/` içinde kalır. Üretici: `scripts/simge-ciz.py`.
+   - `fabric.mod.json`: simge + ana sayfa/kaynak/hata bildirimi bağlantıları.
+   - README ekran görüntüleri `docs/ekran-goruntuleri/` (oyun testinden).
+   - Sıradaki: kullanıcı jar'ı kendi 26.2 profilinde KONTROL.md'ye göre dener. Sonra `v0.1.0` etiketi + GitHub
+     release (**onayla**); depoyu herkese açmak ayrı onay.
 
 **v0.2 (1.21 → 26.4)**
 7. Ekranda Envanter'in sırasıyla düğüm ekleme (26.4 → 26.3 → 26.1 → 1.21.11 → … → 1.21), `gametest-max`.
