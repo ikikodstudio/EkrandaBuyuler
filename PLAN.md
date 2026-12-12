@@ -767,3 +767,9 @@ pencere odağı izleyicisi), CLAUDE.md. Etkin Stonecutter sürümü hep 26.2 kal
   olay yok) → **plan dışı:** artık her sürümde bir mixin var (yalnızca okuma; CLAUDE.md kural 9 güncellendi).
 - Not: Mod Menu yüklü testte Mod Menu'nün kendi güncelleme denetimi Modrinth'e istek atıyor (yalnızca
   `gametest-modmenu`; kişisel bilgi yok).
+
+**26.3 ✅ (2026-12-12):** kod değişikliği gerekmedi (26.4 için yazılan ≥26.3 SDL dalları yetti).
+- Vanilya karşılaştırması (26.2 ↔ 26.3): durum çubukları, ad, eylem çubuğu ve sayaç aynı; farklar yalnızca ad
+  (`com.mojang.renderpearl` çizim hattı paketi, `Player.invulnerableTime` → `damageCooldownTime`).
+- Sonuç: `check` 79 JUnit ✔; `gametest` ✔ (sayaç 331/0, 22 görüntü, 18 eylem çubuğu dahil); `gametest-birlikte` ✔
+  (EE `0.2.0+mc26.3`); `gametest-modmenu` ✔ (21.0.3); pencere hiçbirinde öne gelmedi.
