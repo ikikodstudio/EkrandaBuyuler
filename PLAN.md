@@ -811,3 +811,22 @@ jar'ı dönüştürürken bytecode'a ara adlarla yazıyor (`method_55805`/`metho
 javap ile doğrulandı) → oyuncunun oyununda da geçerli.
 - Sonuç: `check` ✔; `gametest` ✔ (sayaç 331/0, 22 görüntü); `gametest-max` (1.21.5) ✔; `gametest-birlikte` ✔ ve
   `max+birlikte` ✔ (EE `0.2.0+mc1.21.5`); `gametest-modmenu` ✔ (14.0.2); pencere öne gelmedi.
+
+**1.21.4 ✅, 1.21.2 ✅, 1.21 ✅ (2026-12-12):**
+- 1.21.4: ek kod gerekmedi. `check` ✔; `gametest` ✔ (331/0, 22 görüntü); `max` ✔; `birlikte` ✔ (EE `0.2.0+mc1.21.4-1.21.5`),
+  `max+birlikte` ✔; `modmenu` ✔ (13.0.4); pencere öne gelmedi.
+- **Eski sürüm oyun testi (1.21–1.21.3), plan dışı yöntem farkı:** EE testleri ayrı `Legacy*Test` sınıfları olarak
+  yeniden yazmıştı. Burada **aynı test sınıfları** çalışıyor: Fabric oyun testi API'sinin kullandığımız kadarı aynı
+  adlarla küçük bir uyum katmanında (`src/gametest/java/net/fabricmc/…/gametest/v1`, yalnızca test kaynağı) ve
+  `gametest/legacy/LegacyHarness` + `LegacyTestRunner` (aynı `fabric-client-gametest` listesini `client` giriş
+  noktasından oynatır). Yalnızca <1.21.4 düğümlerde derlenir (`build.gradle.kts` → `legacyGameTest`); hiçbiri mod
+  jar'ına girmez. Sanal pencere (Fabric'teki gibi; retina'da da 1920×1080 görüntü), girdi oyunun kendi tuş/fare
+  işleyicilerine, basılı tuş durumu ve kare sayımı için iki küçük test mixin'i (`gametest/mixin/Legacy*Mixin`).
+  Fark: oyun serbest akar (Fabric tik tik kilitler); bekleme koşulları tik sonunda denetlenir (sayaç testi 331/0
+  tuttu). Kısmi tik sabitlenemediği için 05b piksel karşılaştırmasında eski düzenekte kanal başına ≤2 oynama yok
+  sayılır (`TestCompat.SCREENSHOT_NOISE`; 1.21.4+'ta 0 = tam eşitlik). 1.21'de dünya çiziminde ±1 oynama görüldü.
+- Oyun testi uyumluluğu: 1.21 bildirimleri `getToasts()`.
+- 1.21.2: `check` ✔; `gametest` ✔ (331/0, 22 görüntü); `max` (1.21.3) ✔; `birlikte` ✔ ve `max+birlikte` ✔
+  (EE `0.2.0+mc1.21.2-1.21.3`); `modmenu` ✔ (12.0.1); pencere öne gelmedi.
+- 1.21: `check` ✔; `gametest` ✔ (331/0, 22 görüntü; satır içi kabarcık kuralı 08'de doğru); `max` (1.21.1) ✔;
+  `birlikte` ✔ ve `max+birlikte` ✔ (EE `0.2.0+mc1.21-1.21.1`); `modmenu` ✔ (11.0.5); pencere öne gelmedi.

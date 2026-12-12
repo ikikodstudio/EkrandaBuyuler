@@ -256,13 +256,19 @@ public final class HudScreenshotTest implements FabricClientGameTest {
             int n = 0;
             for (int y = Math.max(0, y0); y < Math.min(ia.getHeight(), y1); y++) {
                 for (int x = 0; x < ia.getWidth(); x++) {
-                    if (ia.getRGB(x, y) != ib.getRGB(x, y)) n++;
+                    if (channelDiff(ia.getRGB(x, y), ib.getRGB(x, y)) > TestCompat.SCREENSHOT_NOISE) n++;
                 }
             }
             return n;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    private static int channelDiff(int p, int q) {
+        int d = 0;
+        for (int shift = 0; shift <= 16; shift += 8) d = Math.max(d, Math.abs((p >> shift & 0xFF) - (q >> shift & 0xFF)));
+        return d;
     }
 
     /** Sahte panel (gametest/FakePanels) listeye hiç yer bırakmaz: yine de 1 büyü + "+K daha". */

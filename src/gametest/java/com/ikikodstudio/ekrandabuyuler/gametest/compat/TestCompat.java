@@ -109,8 +109,12 @@ public final class TestCompat {
         //? if >=26.2 {
         mc.gui.toastManager().clear();
         mc.gui.hud.getChat().clearMessages(false);
-        //?} else {
+        //?} else if >=1.21.2 {
         /*mc.getToastManager().clear();
+        mc.gui.getChat().clearMessages(false);
+        *///?} else {
+        /*// 1.21.2: ToastManager (önceden ToastComponent, getToasts())
+        mc.getToasts().clear();
         mc.gui.getChat().clearMessages(false);
         *///?}
     }
@@ -136,6 +140,17 @@ public final class TestCompat {
         /*world.getClientWorld().waitForChunksRender();
         *///?}
     }
+
+    /**
+     * İki görüntü karşılaştırılırken yok sayılan renk oynaması (kanal başına). 1.21.4+'ta Fabric'in oyun testi kareyi
+     * sabit kısmi tikle çizer: tam eşitlik. 1.21–1.21.3 düzeneğinde (gametest/legacy) oyun serbest akar, dünya çiziminde
+     * ±1 oynama olur; mod kaynaklı fark (yazı) her zaman çok daha büyüktür.
+     */
+    //? if >=1.21.4 {
+    public static final int SCREENSHOT_NOISE = 0;
+    //?} else {
+    /*public static final int SCREENSHOT_NOISE = 2;
+    *///?}
 
     /** GUI ölçeği değişince arayüzü yeniden boyutlandırır. */
     public static void resizeGui(Minecraft mc) {

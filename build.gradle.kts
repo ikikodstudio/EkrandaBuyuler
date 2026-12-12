@@ -92,6 +92,17 @@ fabricApi {
     }
 }
 
+// 1.21–1.21.3'te Fabric'in istemci oyun testi API'si yok: AYNI testler, Fabric API'sinin kullandığımız kadarını aynı
+// adlarla veren uyum katmanı (src/gametest/java/net/fabricmc/…) ve gametest/legacy düzeneğiyle çalışır. Bunlar
+// yalnızca bu düğümlerde derlenir (1.21.4+'ta Fabric'in kendisi var); hiçbiri mod jar'ına girmez.
+val legacyGameTest = sc.current.parsed < "1.21.4"
+sourceSets.named("gametest") {
+    java {
+        if (!legacyGameTest) exclude("net/fabricmc/**", "**/gametest/legacy/**", "**/gametest/compat/LegacyCompat.java",
+            "**/gametest/mixin/Legacy*Mixin.java")
+    }
+}
+
 // Oyun testi Mod Menu girişini dener (gametest/ModMenuCheck, yalnızca Mod Menu yüklüyken çalışır).
 // "gametest" kaynak kümesi yukarıdaki configureTests ile oluştuğu için bu satır onun arkasında.
 // 1.21.x: Mod Menu jar'ı karartılmış adlarla; Loom'un "mod…" yapılandırması (configureTests oluşturur) onu Mojang
@@ -152,10 +163,17 @@ tasks {
             "ReferansTest")
             .joinToString(", ") { "\"com.ikikodstudio.ekrandabuyuler.gametest.$it\"" }
         // preLaunch: yalnızca testte pencere odağı ayarı (gametest/WindowFocusSetup)
+        // 1.21–1.21.3: "client" giriş noktası gametest/legacy/LegacyTestRunner aynı listeyi oynatır
+        val legacyRunner = if (legacyGameTest)
+            "\"client\": [\"com.ikikodstudio.ekrandabuyuler.gametest.legacy.LegacyTestRunner\"], " else ""
         val entrypoints = "\"preLaunch\": [\"com.ikikodstudio.ekrandabuyuler.gametest.WindowFocusSetup\"], " +
-            "\"fabric-client-gametest\": [$tests]"
+            legacyRunner + "\"fabric-client-gametest\": [$tests]"
+        val gametestMixins = (listOf("WindowFocusMixin") + (if (legacyGameTest) listOf("LegacyKeyStateMixin", "LegacyFrameMixin") else listOf()))
+            .joinToString(", ") { "\"$it\"" }
         inputs.property("entrypoints", entrypoints)
+        inputs.property("gametestMixins", gametestMixins)
         filesMatching("fabric.mod.json") { expand("entrypoints" to entrypoints) }
+        filesMatching("ekrandabuyuler-gametest.mixins.json") { expand("gametestMixins" to gametestMixins) }
     }
 
     test {
