@@ -1,0 +1,38 @@
+# Gradle / derleme
+.gradle/
+.kotlin/
+build/
+out/
+classes/
+versions/*/build/
+versions/*/logs/
+versions/*/run/
+dist/
+
+# Geliştirme istemcisinin çalışma klasörü (dünyalar, ayarlar, günlükler)
+run/
+
+# gametest-birlikte: test için kopyalanan başka mod jar'ları (ör. Ekranda Envanter)
+yan-modlar/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+bin/
+.classpath
+.project
+*.launch
+
+# macOS / Java
+.DS_Store
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+# Claude Code yerel ayarları
+.claude/settings.local.json

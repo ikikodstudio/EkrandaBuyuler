@@ -1,0 +1,62 @@
+# CLAUDE.md — Ekranda Büyüler
+
+İstemci tarafı Fabric HUD modu: elde tutulan eşyanın adının altında büyülerini gösterir. Ayrıntılı plan, tasarım ve
+gerekçeler: **PLAN.md**. Önce onu oku. Yapı örneği: kullanıcının kendi projesi Ekranda Envanter (`../EkrandaEnvanter`);
+yapısı, betikleri ve kodu kopyalanabilir.
+
+## Kimlik (değişmez)
+- Ad: Ekranda Büyüler · Mod kimliği: `ekrandabuyuler` · Paket: `com.ikikodstudio.ekrandabuyuler`
+- Depo: `ikikodstudio/EkrandaBuyuler` (şimdilik GİZLİ, sonra herkese açılacak) · Lisans: MIT
+- Kullanıcıyla Türkçe konuş. **Raporlar (ara rapor, iş sonu raporu, tablolar dahil) her zaman Türkçe yazılır.**
+
+## Kesin kurallar
+1. **Gerçek Minecraft klasörüne (`~/Library/Application Support/minecraft`), dünyalarına ve Modrinth profillerine
+   ASLA dokunma.** Oradan okuma, oraya yazma, jar kopyalama, oraya işaret eden yol/ayar ekleme yok. Testler yalnızca
+   projenin geliştirme istemcisinde (`run/`) ve oyun testinin geçici klasöründe yapılır.
+2. **sudo kullanma**, yönetici şifresi isteyen hiçbir şey yapma. Java 25: `~/Library/Java/JavaVirtualMachines/jdk-25.0.5.1+2`.
+3. **Temiz oda:** Held Item Info yalnızca fikir. Kaynak kodunu, dokularını, adını, metinlerini, renklerini, simgesini
+   açma/inceleme/kopyalama/taklit etme. Depoya oyun dokusu ya da başka moddan varlık koyma.
+4. **Oyuncuya görünen her metin dil dosyasından** gelir (`assets/ekrandabuyuler/lang/tr_tr.json` birincil, `en_us.json`
+   yedek; başka dil dosyası yok). `Component.translatable(...)` kullan; oyuncuya görünen `Component.literal("…")` yasak.
+   Yeni anahtarı iki dosyaya birden ekle. Büyü adları oyunun kendi çevirisinden gelir.
+5. Bitmiş jar `dist/` klasöründe kalır; mods klasörüne kullanıcı kendisi koyar.
+6. **Commit:** bir adım bitip `./test.sh` geçince sormadan commit yapılabilir; mesajlar Türkçe.
+   **Onay gerekenler:** GitHub deposu oluşturma, ilk push (depo açılana kadar), release/etiket, jar paylaşımı, depoyu
+   herkese açma, yeni bağımlılık/indirme, Ekranda Envanter'de değişiklik, gerçek Minecraft klasörüne dokunan her şey.
+7. Plan dışı büyük değişikliği ve yeni ayarı önce sor. Aşamalar PLAN.md §7'de.
+8. **Depo dosyalarına mutlak yol ya da kişisel bilgi yazma** (kullanıcı klasörü yolu, kullanıcı adı, gerçek ad, e-posta,
+   token/anahtar). Depo köküne göreli yol (`dist/…`, `../EkrandaEnvanter`) ya da `~/…` kullan. `./test.sh` denetler.
+9. **Mixin en az:** v0.1'de hiç mixin yok (Fabric `HudElementRegistry.replaceElement` + kendi zamanlayıcımız).
+   Gerekirse yalnızca `compat/mixin/` içinde, küçük (tercihen salt okunur `@Accessor`) ve yanına neden yorumu.
+10. Modrinth'e yüklenmiyor; dağıtım GitHub Releases. README'deki dürüst not kalır:
+    "Claude Code yardımıyla yapıldı; fikir, tasarım ve testler bana ait."
+
+## Çoklu sürüm (Stonecutter)
+- Düğümler `<mc>-fabric` (`26.2-fabric`); v0.1'de yalnızca `26.2-fabric` etkin. Sürüm bilgileri tek dosyada:
+  `stonecutter.properties.toml`.
+- Kaynak kodda Mojang adları. Sürüm koşulları (`//? if >=…`) **yalnızca `compat/` ve `fabric/`** içinde;
+  `core/`, `config/`, `hud/`, `input/`, `screen/` koşulsuz. Her koşullu bloğa kısa neden yorumu.
+- Ham OpenGL yok (26.2+ Vulkan). Sabit GLFW tuş kodu yok; `InputConstants` kullan (26.3+ SDL).
+- Yükleyiciye özel kod (Fabric API çağrıları, Mod Menu) yalnızca `fabric/` içinde.
+- Aktif sürümü değiştirdiysen işi bitirince `vcsVersion`'a (`26.2-fabric`) dön.
+
+## Komutlar
+- `./build.sh` → `dist/ekrandabuyuler-<sürüm>+mc26.2.jar` + `SHA256SUMS.txt`
+- `./test.sh` → dil anahtarı eşitliği + sabit metin + kişisel yol denetimi + JUnit (`core/`, `config/`) + derleme
+- `./test.sh client` → geliştirme istemcisi (`run/`, `lang:tr_tr`)
+- `./test.sh gametest` → otomatik test dünyası, büyülü kılıç/kitap, görüntüler `build/ekran-goruntuleri/`
+  (ekran izni gerekmez). Görsel değişiklikten sonra çalıştır ve görüntülere bak.
+- `./test.sh gametest-birlikte` → Ekranda Envanter'in jar'ı ile birlikte (git'e girmeyen `yan-modlar/` üzerinden)
+- **`runDirectory = run/` yalnızca `client` çalıştırma ayarına verilir** (oyun testi kendi klasörünü her seferinde siler).
+
+## Araç sürümleri
+Gradle 9.9.3 · Loom 1.19.7 · Stonecutter 0.10.1 + loom-back-compat 0.4.3 · Fabric Loader 0.20.1 ·
+Fabric API 0.161.1+26.2 · Java 25 · Mod Menu: 4. adımda belirlenecek (yalnızca `modCompileOnly`)
+
+## Tasarım ilkeleri
+- Sade: az ayar, iyi varsayılanlar. Vanilya davranışını bozma: mod kapalıyken ya da büyüsüz eşyada görüntü vanilyayla aynı.
+- Liste vanilya adıyla aynı zamanlamayla görünür ve kaybolur (`core/HighlightTimer` vanilya kuralının aynası).
+- Varsayılan tuş B (26.2'de boş; F3+B oyun tarafından ayrılıyor, Ctrl+B anlatıcı). Ekranda Envanter J ve K kullanıyor.
+  Yeni varsayılan tuş seçmeden önce 26.2 oyun jar'ındaki `Options` ile kontrol et.
+- `core/` saf Java'dır (Minecraft importu yok) ve JUnit ile test edilir. Hesaplama mantığını oraya koy.
+- Kodda tanımlayıcılar İngilizce, yorumlar kısa ve Türkçe.

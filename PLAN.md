@@ -1,0 +1,384 @@
+# Ekranda Büyüler — Plan
+
+İstemci tarafı Fabric HUD modu. Oyuncu elindeki eşyayı değiştirince vanilya oyun kısayol çubuğunun üstünde eşyanın
+adını kısa süre gösterir; bu mod o adın altında eşyanın büyülerini listeler.
+
+Mod kimliği: `ekrandabuyuler` (değişmez). Depo: `ikikodstudio/EkrandaBuyuler` (şimdilik GİZLİ, sonra herkese açık), MIT lisans.
+Kardeş proje ve yapı örneği: Ekranda Envanter (`../EkrandaEnvanter`). Bilgiler 2026-12-12 tarihinde Ekranda Envanter'in
+dosyalarından ve Gradle önbelleğindeki Minecraft 26.2 / Fabric API 0.161.1+26.2 jar'larından alındı.
+
+**Durum:** plan 2026-12-12'de onaylandı; §10'daki soruların hepsinde öneriler kabul edildi.
+
+---
+
+## 1. Temiz oda (clean-room) kuralı
+
+Held Item Info yalnızca **fikir** olarak örnek alınır. Kaynak kodu, dokuları, adı, menü/ayar yazıları, renkleri,
+simgesi ve ekran görüntüleri açılmaz, incelenmez, kopyalanmaz, taklit edilmez. Tüm kod, metin, renk ve simge sıfırdan
+yazılır/çizilir. Depoya oyun dokusu ya da başka moddan varlık konmaz; yalnızca kendi çizdiğimiz `icon.png` bulunur.
+Ekranda Envanter kullanıcının kendi projesidir; yapısı, betikleri ve kodu buraya kopyalanabilir.
+
+---
+
+## 2. Kimlik
+
+| Alan | Değer |
+|---|---|
+| Mod adı | Ekranda Büyüler |
+| Mod kimliği (`mod.id`) | `ekrandabuyuler` |
+| Maven grubu (`mod.group`) | `com.ikikodstudio` |
+| Java paketi | `com.ikikodstudio.ekrandabuyuler` |
+| Ortak sınıf | `com.ikikodstudio.ekrandabuyuler.EkrandaBuyuler` (`MOD_ID`, ayarlar, HUD) |
+| Fabric giriş noktası | `com.ikikodstudio.ekrandabuyuler.fabric.EkrandaBuyulerFabric` |
+| Mod Menu giriş noktası | `com.ikikodstudio.ekrandabuyuler.fabric.ModMenuEntry` |
+| Gradle kök proje adı | `EkrandaBuyuler` |
+| Ayar dosyası | `config/ekrandabuyuler.json` |
+| Dil dosyaları | `assets/ekrandabuyuler/lang/tr_tr.json`, `en_us.json` |
+| Simge | `assets/ekrandabuyuler/icon.png` |
+| Tuş adı / kategori | `key.ekrandabuyuler.open_settings` / `key.category.ekrandabuyuler.main` |
+| Oyun testi modu | `ekrandabuyuler-gametest` (paket `…ekrandabuyuler.gametest`) |
+| Jar adı | `ekrandabuyuler-0.1.0+mc26.2.jar` (`dist/` içinde) |
+| Depo | `ikikodstudio/EkrandaBuyuler` (gizli) |
+| `fabric.mod.json` yazar | `ikikodstudio` |
+| Sürüm | v0.1 = `0.1.0` |
+
+`fabric.mod.json` açıklaması İngilizce yazılır (diğer dillerin yedeği). Mod Menu'de oyuncunun dilinde görünmesi için
+iki dil dosyasına `modmenu.descriptionTranslation.ekrandabuyuler` anahtarı da eklenir.
+
+---
+
+## 3. Sürüm hedefleri ve yapı
+
+| Sürüm | Hedef |
+|---|---|
+| **v0.1** | Yalnızca **26.2** + Fabric, istemci (`"minecraft": "~26.2"`, `"environment": "client"`). |
+| **v0.2** | 1.21 → 26.4 (Ekranda Envanter'deki 10 grup; tablo onun PLAN.md §2.1'inde). |
+
+Yapı Ekranda Envanter ile aynı: Gradle 9.9.3 (wrapper) + Kotlin DSL, Fabric Loom 1.19.7, Stonecutter 0.10.1 +
+`loom-back-compat` 0.4.3, Fabric Loader 0.20.1, Fabric API `0.161.1+26.2`, Java 25.
+
+- `settings.gradle.kts` içinde v0.1'de **yalnızca `26.2-fabric`** düğümü bulunur; `vcsVersion = "26.2-fabric"`.
+- Tüm sürüm bilgisi tek dosyada: `stonecutter.properties.toml` (v0.1'de yalnız `["26.2-fabric"]` bölümü).
+- `stonecutter.gradle.kts` dize değişimleri (`GuiGraphics` → `GuiGraphicsExtractor`, `ResourceLocation` → `Identifier`)
+  baştan kopyalanır; v0.1'de etkisizdir ama v0.2'de hazır olur.
+- `build.gradle.kts`'deki `-max` düğümü, eski oyun testi düzeneği vb. v0.2'ye kadar **eklenmez**; yalnızca 26.2 için
+  gereken kısım kopyalanır (Java seçimi, `fabricApi.configureTests`, `run/` koruması, `collectJar`, LICENSE jar'a).
+- Java 25: `~/Library/Java/JavaVirtualMachines/jdk-25.0.5.1+2` (kurulu). `scripts/ortam.sh` Ekranda Envanter'den aynen alınır.
+
+### 3.1 İndirme
+
+Gradle 9.9.3, Loom, Stonecutter, Fabric Loader 0.20.1, Minecraft 26.2 ve Fabric API 0.161.1+26.2 Ekranda Envanter
+sayesinde `~/.gradle` önbelleğinde **zaten var**. Yeni indirilecek tek şey **Mod Menu**'nün 26.2 sürümü
+(`com.terraformersmc:modmenu`, TerraformersMC Maven deposu, ~1 MB, yalnızca derleme için `modCompileOnly`).
+Sürüm numarası 4. adımda Maven'dan bakılıp buraya yazılır.
+
+### 3.2 Proje yapısı
+
+```
+EkrandaBuyuler/
+├─ PLAN.md  CLAUDE.md  README.md  README.en.md  CHANGELOG.md  KONTROL.md  LICENSE (MIT)
+├─ build.sh  test.sh  scripts/{ortam.sh, simge-ciz.py}
+├─ settings.gradle.kts  stonecutter.gradle.kts  build.gradle.kts  gradle.properties  stonecutter.properties.toml
+├─ gradle/wrapper/  gradlew  gradlew.bat
+└─ src/
+   ├─ main/java/com/ikikodstudio/ekrandabuyuler/
+   │  ├─ EkrandaBuyuler.java   # MOD_ID, ayar yükleme/kaydetme, ortak durum
+   │  ├─ core/      # SAF Java (Minecraft importu yok), JUnit ile test edilir:
+   │  │             #   LineLimiter (N satır + "+K daha"), ColorRule (lanet/en yüksek/sade),
+   │  │             #   HighlightTimer (vanilya ad zamanlayıcısının aynası), ModSettings (+ sanitize), ColorPalette
+   │  ├─ config/    # ConfigStore: JSON okuma/yazma (Gson), bozuk dosyayı .bozuk olarak yedekler
+   │  ├─ hud/       # EnchantmentList: eşyadan büyüleri okur, satırları kurar, çizer (sürümden bağımsız)
+   │  ├─ input/     # ModKeys: B tuşunun ne yaptığı
+   │  ├─ screen/    # SettingsScreen
+   │  ├─ compat/    # SÜRÜM FARKLARININ TEK YERİ: McCompat (tuş, ekran aç, F1, büyü okuma), Canvas/GuiCanvas
+   │  │             # (yazı, renk, saydamlık, pose öteleme), ModScreen/Widgets. Mixin gerekirse compat/mixin/.
+   │  └─ fabric/    # EkrandaBuyulerFabric (ClientModInitializer, HUD + tuş + tik kaydı), ModMenuEntry
+   ├─ main/resources/{fabric.mod.json, assets/ekrandabuyuler/{lang/tr_tr.json, lang/en_us.json, icon.png}}
+   ├─ test/java/…   # core/ ve config/ için JUnit
+   └─ gametest/…    # Fabric istemci oyun testi (src/gametest/)
+```
+
+Kural: Stonecutter koşulları (`//? if >=…`) **yalnızca `compat/` ve `fabric/`** içinde. `core/`, `config/`, `hud/`,
+`input/`, `screen/` koşulsuz kalır.
+
+---
+
+## 4. v0.1 özellikleri ve tasarım
+
+### 4.1 Vanilya davranışı (26.2, oyun jar'ından okundu)
+
+- Çizim: `Hud.extractSelectedItemName(GuiGraphicsExtractor)`. Yazı `getHoverName()` + nadirlik rengi (+ özel adsa italik),
+  yatayda ortada, `y = guiHeight − 59`; yaratıcı/izleyici kipte (`!gameMode.canHurtPlayer()`) 14 px aşağı.
+  `textWithBackdrop` ile çizilir (erişilebilirlikteki "yazı arka planı" ayarına uyar).
+- Zamanlayıcı `toolHighlightTimer` (özel alan, okuyucusu yok), her tikte:
+  elde eşya yoksa `0`; eşya türü ya da görünen adı değiştiyse `(int)(40 × notificationDisplayTime)`; değişmediyse `> 0` iken 1 azalır.
+- Saydamlık: `min(255, timer × 256 / 10)` → son 10 tikte (0,5 sn) yavaşça kaybolur. Kısmi tik kullanılmaz.
+- Fabric API 26.2'de bu çizim ayrı bir HUD öğesi: `VanillaHudElements.HELD_ITEM_TOOLTIP` (1.21.6+'da da var).
+
+### 4.2 Yöntem (mixin YOK)
+
+1. `HudElementRegistry.replaceElement(HELD_ITEM_TOOLTIP, vanilla -> …)` ile vanilya öğesi sarmalanır.
+   - Mod kapalıysa ya da eldeki eşyada büyü yoksa: vanilya öğesi olduğu gibi çizilir (hiçbir fark yok).
+   - Büyü varsa: vanilya öğesi **çizim yığını (pose) `k × satır yüksekliği` kadar yukarı ötelenmiş olarak** çağrılır
+     (ad, rengi, italikliği ve arka planı oyunun kendi koduyla çizilir), büyü satırları adın altına, adın eski yerine
+     doğru çizilir. Blok alttan vanilya adının yerine dayanır, **yukarı doğru büyür** (adın hemen altı can/açlık
+     çubukları olduğu için aşağıya yer yok).
+2. Zamanlama: `core/HighlightTimer`, vanilya kuralının birebir aynası (yukarıdaki üç kural + aynı saydamlık formülü),
+   `ClientTickEvents.END_CLIENT_TICK` ile ilerler. Böylece liste adla aynı anda görünür ve aynı şekilde kaybolur.
+   Oyun testi her tikte bizim değerimizi vanilyanın özel alanıyla (yalnızca testte, yansıma ile) karşılaştırır.
+   - Yedek plan: sapma çıkarsa `compat/mixin/` içinde tek satırlık bir `@Accessor` (yalnızca okuma). v0.1'de gerekmesi beklenmiyor.
+3. F1 açıkken vanilya zaten çizmez; bizim öğe de aynı sarmalayıcı içinde olduğu için çizilmez.
+
+### 4.3 Hangi büyüler
+
+- Eşyanın büyüleri: `DataComponents.ENCHANTMENTS`. Büyülü kitap: `DataComponents.STORED_ENCHANTMENTS`.
+  İkisi birden varsa önce eşyanınkiler, sonra saklananlar.
+- **Gizli büyüler gösterilmez (kullanıcı kuralı):** eşya büyülerini ipucunda gizliyorsa (oyunun ipucu gizleme bileşeni,
+  26.2'de `DataComponents.TOOLTIP_DISPLAY` → `hiddenComponents` içinde `enchantments` / `stored_enchantments`),
+  o bileşenin büyüleri bizim listede de görünmez. Tüm ipucu gizliyse (`hide_tooltip`) liste hiç çizilmez.
+  Karar `core/` içinde saf bir kuralla verilir (JUnit) ve oyun testinde gizlenmiş büyülü kılıçla denetlenir.
+- Sıra (karar): **lanetler hep en üstte** ("+K daha" içinde gizlenmesinler); her grubun içinde oyunun kendi ipucu
+  sırası (`minecraft:tooltip_order` etiketi, vanilya ipucuyla aynı).
+- Ad: oyunun kendi çevirisi (`enchantment.description()` + `enchantment.level.N`), yani oyun hangi dildeyse o dilde
+  ("Keskinlik V" / "Sharpness V"). Tek seviyeli büyülerde vanilya gibi seviye yazılmaz ("Onarım").
+  Veri paketiyle gelen özel büyüler de kendi çevirileriyle görünür.
+
+### 4.4 Satır sınırı
+
+- Ayar: en fazla **N** satır (varsayılan **5**, aralık 1–10). Ad satırı buna dahil değildir.
+- Büyü sayısı ≤ N → hepsi. Büyü sayısı > N → ilk **N−1** büyü + "**+K daha**" satırı (toplam N satır).
+  Örnek: 7 büyü, N=5 → 4 büyü + "+3 daha". (Karar: "+K daha" satırı N'nin içinde sayılır.)
+- "+K daha" dil anahtarıyla: `ekrandabuyuler.more` = `"+%s daha"` / `"+%s more"`.
+- Hesap `core/LineLimiter` içinde; JUnit ile test edilir.
+
+### 4.5 Renkler
+
+| Durum | Öncelik | Varsayılan (öneri, bizim paletimiz) |
+|---|---|---|
+| Lanet (`#minecraft:curse` etiketi) | 1 | kırmızı `#FF5C5C` |
+| En yüksek seviyede (`seviye ≥ maxLevel`; komutla verilen aşırı seviyeler de sayılır) | 2 | sıcak altın `#F2C14E` |
+| Diğerleri | 3 | sade açık gri `#C9CCD6` |
+| "+K daha" satırı | — | sade rengin koyusu `#8B90A0` |
+
+- Tek seviyeli büyüler (Onarım, İpeksi Dokunuş, Sonsuzluk…) her zaman "en yüksek"te olur; varsayım: bunlar **sade**
+  renkte kalır, altın renk yalnızca `maxLevel > 1` olanlarda (karar).
+- Saydamlık vanilya adınkiyle aynı (§4.2).
+- Kural `core/ColorRule` içinde; JUnit ile test edilir.
+
+### 4.6 Ayar ekranı ve ayarlar
+
+Ayarlar `config/ekrandabuyuler.json` dosyasında (Ekranda Envanter'in `ConfigStore`'u: geçici dosyaya yaz → taşı,
+bozuk dosya `.bozuk` olarak yedeklenir, değerler `sanitize()` ile sınırlanır). Değişiklik hemen uygulanır, ekran
+kapanınca yazılır.
+
+| # | Ayar | Varsayılan |
+|---|---|---|
+| 1 | Büyü listesi: açık/kapalı | açık |
+| 2 | En fazla satır: 1–10 (kaydırıcı) | 5 |
+| 3 | Sade renk (döngülü düğme, hazır renk listesi) | açık gri |
+| 4 | En yüksek seviye rengi | altın |
+| 5 | Lanet rengi | kırmızı |
+| — | Düğmeler: "Varsayılana dön", "Bitti" | |
+
+- Renk düğmeleri ~10 hazır renk arasında döner; adları dil dosyasından gelir ("Altın", "Gök mavisi"…), düğmede
+  rengin kendisiyle küçük bir örnek. JSON'da `"#RRGGBB"` olarak saklanır; dosyayı elle düzenleyen başka renk de yazabilir
+  (geçersizse varsayılana döner).
+- Ekranın arkasında oyun görünür; ayar değişince örnek bir büyü listesi ekranın altında önizlenir (ad zamanlayıcısı beklenmez).
+
+### 4.7 Tuş: B (kontrol yapıldı)
+
+Kaynak: 26.2 oyun jar'ı (`Options`, `KeyboardHandler`, `KeyBindsList`), `javap` ile. Gerçek Minecraft klasörüne dokunulmadı.
+
+- 26.2'de **B'ye bağlı tek normal tuş yok.** B (GLFW 66) yalnızca iki birleşik kısayolda geçiyor:
+  - **F3+B** (`key.debug.showHitboxes`, isabet kutuları). F3 basılıyken hata ayıklama tuşu işlenince oyun B'nin
+    normal tıklamasını **iptal ediyor** (`KeyMapping.set(false)`, `click` yok) → F3+B bizim ekranı açmaz.
+    Kontroller menüsünde de kırmızı çakışma işareti çıkmaz (iki tuş da varsayılandayken vanilya çakışma göstermez).
+  - **Ctrl+B** (anlatıcıyı aç/kapat, sabit kodlu). Bu dal tuş tıklamasını **iptal etmiyor** → Ctrl+B hem anlatıcıyı
+    değiştirir hem bizim ekranı açar. Karar: tuş işleyicisi Ctrl basılıyken B'yi yok sayar.
+- Ekranda Envanter: J (envanter paneli) ve K (ayarlar) → B ile çakışma yok.
+- Karşılaştırma: Ekranda Envanter I'yı F3+I yüzünden elemişti. F3+B için durum aynı ama iptal davranışı doğrulandığı
+  için B kullanılabilir. B istenmezse 26.2'de hiçbir işe (F3 birleşimleri dahil) bağlı olmayan harfler: **M, R, U, Y, Z**.
+  İlk yedek önerim **U**. (N, H, V dolu sayılır: F3+N izleyici, F3+H gelişmiş ipuçları, F3+V sürüm.)
+- Kayıt: Fabric `KeyMappingHelper.registerKeyMapping` (Seçenekler → Kontroller → "Ekranda Büyüler" kategorisinde
+  değiştirilebilir). Kod sabit GLFW numarası değil `InputConstants.KEY_B` kullanır (26.3+ SDL).
+
+### 4.8 Mod Menu (isteğe bağlı)
+
+- `modCompileOnly` ile derlenir; `fabric.mod.json` → `"entrypoints": {"modmenu": [ModMenuEntry]}`,
+  `"suggests": {"modmenu": "*"}` (**`depends` değil**, kullanıcı kuralı). Mod Menu yoksa bu sınıf hiç yüklenmez, zorunlu bağımlılık olmaz.
+- `ModMenuEntry` aynı `SettingsScreen`'i açar (önceki ekrana dönüşle).
+- Geliştirme istemcisinde denemek için Mod Menu yalnızca `-Pekranda.modmenu=true` ile `modLocalRuntime` olarak eklenir
+  (varsayılan testler Mod Menu'süz çalışır, ikisi de denenir).
+
+### 4.9 Dil
+
+- Yalnız `tr_tr.json` (birincil) ve `en_us.json`. Diğer dillerde oyun eksik anahtarlar için kendiliğinden `en_us`'a düşer.
+- Oyuncuya görünen her yazı dil anahtarından: `Component.translatable(...)`. Oyuncuya görünen `Component.literal("…")` yasak.
+- Büyü adları modun değil oyunun çevirisidir (dil dosyamızda yok).
+- `test.sh`: iki dosyanın anahtarları birebir aynı, boş değer yok, kodda harf içeren `Component.literal` yok.
+
+---
+
+## 5. Ekranda Envanter ile birlikte
+
+### 5.1 Çakışma riski (Ekranda Envanter'in varsayılan yerleşimi)
+
+Örnek: 1920×1080 + GUI ölçeği 4 → arayüz alanı 427×240 (Ekranda Envanter'in oyun testi de bu boyutta).
+
+| Öğe | Yer | Büyü listesiyle |
+|---|---|---|
+| Envanter paneli (160×52) | ekran ortası: y 94–146 | **ÇAKIŞIR.** Ad y=181'de; ad + 5 satır (10 px) → blok üstü y≈131. |
+| Zırh sütunları | kısayol çubuğunun 32 px dışında, iki yanda | Düşük risk: liste ortalı ve genelde < 182 px. Çok uzun satır (Türkçe adlar uzun) kısayol çubuğu genişliğine kırpılır/kısaltılır. |
+| Efektler (sol üst), ok/boş yuva sayacı (çubuğun altı) | — | Çakışmaz. |
+
+Ayrıca envanter paneli olmasa bile uzun liste nişangâha kadar çıkabilir (N=10).
+
+### 5.2 Önleme (karar: v0.1'de tavan yeterli)
+
+**v0.1 — "tavan" ile kendiliğinden sığdırma (bağımlılık yok):**
+- Blok, ekran ortasının belli bir altındaki tavan çizgisini geçmez. Sığmayan satırlar "+K daha"ya katılır
+  (`LineLimiter` tavanı da hesaba katar, JUnit ile test edilir).
+- Tavan: Ekranda Envanter yüklüyse (`FabricLoader.isModLoaded("ekrandaenvanter")`) ortanın **28 px** altı
+  (envanter panelinin yarı yüksekliği 26 + 2 boşluk); değilse nişangâhı korumak için ortanın **10 px** altı.
+- Bu, 427×240'ta Ekranda Envanter varken ad + 2 büyü + "+K daha" demek. Daha büyük pencerede/küçük GUI ölçeğinde
+  N satırın hepsi sığar.
+- Zayıf yanı: Ekranda Envanter'in envanter paneli kapalıyken (J) ya da taşınmışken de tavan uygulanır.
+
+**v0.2'ye öneri — iki mod arasında haber alışverişi (ikisi de bizim):** Fabric Loader'ın `ObjectShare`'i üzerinden
+Ekranda Envanter o anki panel dikdörtgenlerini yayımlar (`ekrandaenvanter:panels`), Ekranda Büyüler okur ve tavanı tam
+gerektiği kadar uygular (panel kapalıysa hiç uygulamaz). Zorunlu bağımlılık yok; biri yoksa diğeri bugünkü gibi çalışır.
+Bu, Ekranda Envanter'e küçük bir sürüm (0.2.1) gerektirir; onaysız yapılmaz.
+
+### 5.3 Birlikte test
+
+- `./test.sh gametest-birlikte`: Ekranda Envanter'in 26.2 jar'ını depo köküne **göreli** varsayılan yoldan
+  (`../EkrandaEnvanter/dist/`) ya da ortam değişkeninden (`EKRANDA_ENVANTER_JAR` = jar dosyası,
+  `EKRANDA_ENVANTER_DIR` = proje klasörü) bulur; depo dosyalarına mutlak yol yazılmaz (kullanıcı kuralı).
+  Jar git'e girmeyen `yan-modlar/` klasörüne kopyalanır;
+  Gradle bu klasördeki jar'ları yalnızca `-Pekranda.yanModlar=true` iken `modLocalRuntime` olarak ekler.
+  Gerçek Minecraft klasörüne ve Modrinth profillerine dokunulmaz.
+- Senaryo: Ekranda Envanter'in envanter paneli + zırh sütunları açıkken 8 büyülü kılıç ve büyülü kitap; GUI ölçeği
+  otomatik (2) ve 4'te ekran görüntüsü. Test, bizim blok dikdörtgeninin Ekranda Envanter'in varsayılan panel alanına
+  girmediğini denetler.
+
+---
+
+## 6. Test ve derleme
+
+**Gerçek Minecraft klasörüne (`~/Library/Application Support/minecraft`) ve Modrinth profillerine asla dokunulmaz.**
+Jar `dist/` içinde kalır; mods klasörüne kullanıcı kendisi koyar.
+
+- `./build.sh` → `dist/ekrandabuyuler-0.1.0+mc26.2.jar` + `dist/SHA256SUMS.txt`.
+- `./test.sh` (varsayılan `check`):
+  1. Dil dosyaları: anahtarlar aynı, boş değer yok.
+  2. Sabit metin: harf içeren `Component.literal("…")` yok (istisna: satır sonunda `// metin-denetimi: izinli`).
+  3. Kişisel bilgi: git'e girecek bütün metin dosyalarında mutlak kullanıcı klasörü yolu (macOS/Linux/Windows),
+     ev klasörü, kullanıcı adı yok (Ekranda Envanter'deki denetimin aynısı). Bu yüzden 0. adımda önce `git init`.
+  4. JUnit: `LineLimiter` (N sınırı, "+K daha", tavan), `ColorRule` (lanet > en yüksek > sade, aşırı seviye,
+     tek seviyeli büyü), gizleme kuralı (ipucunda gizlenen büyüler/tüm ipucu gizli), `HighlightTimer` (eşya değişimi, aynı eşya, boş el, ad değişimi, `notificationDisplayTime`,
+     saydamlık formülü), `ModSettings.sanitize`, `ConfigStore` (bozuk dosya, geçersiz renk).
+  5. Derleme (`:26.2-fabric:build`, `compileGametestJava`).
+- `./test.sh client` → geliştirme istemcisi (`run/`, ilk açılışta `lang:tr_tr`).
+- `./test.sh gametest` → Fabric istemci oyun testi; geçici dünya `versions/26.2-fabric/build/run/clientGameTest`
+  (her seferinde silinir), görüntüler `build/ekran-goruntuleri/26.2-fabric/`. Görüntüler oyunun çizim belleğinden
+  yazılır: **ekran kaydı/erişilebilirlik izni gerekmez**; oyun penceresi birkaç saniye görünür.
+  Senaryolar:
+  - `kilic-5-buyu`: Keskinlik V (altın), Kırılmazlık III (altın), Onarım (sade), Ateşten Çehre I (sade), Yok Olma Laneti (kırmızı).
+  - `kilic-8-buyu`: N=5 → 4 satır + "+4 daha".
+  - `buyulu-kitap`: saklanan büyüler (ör. Verimlilik IV, Servet III).
+  - `solma`: ad ve listenin birlikte kaybolduğu ara kare; her tikte bizim zamanlayıcı = vanilya zamanlayıcısı denetimi.
+  - `buyusuz`: büyüsüz eşyada görüntü vanilyayla aynı (mod kapalı/açık karşılaştırması, fark yok).
+  - `kapali`: ayar kapalıyken liste yok.
+  - `ingilizce`: `en_us`'ta aynı kılıç.
+  - `yaratici`: yaratıcı kipte 14 px aşağı kayma.
+  - `ayar-ekrani`: B tuşu gerçekten basılarak açılır; kaydırıcı ve renk düğmesi; dosya diskten yeniden okunarak denetlenir.
+  - `ctrl-b`: Ctrl+B ekranı açmaz.
+  - `gizli-buyuler`: büyüleri ipucunda gizlenmiş kılıçta liste yok (yalnızca vanilya adı).
+- `./test.sh gametest-birlikte` → §5.3.
+
+**v0.1 elle kontrol listesi (`KONTROL.md`):** eşya değiştirince liste adla birlikte çıkıp kayboluyor; büyülü kitap;
+"+K daha"; renkler; Türkçe/İngilizce/başka bir dil (ör. Almanca → büyü adları Almanca, mod yazıları İngilizce);
+B tuşu ve Kontroller'den değiştirme; Mod Menu varken/yokken; Ekranda Envanter ile birlikte; GUI ölçeği ve pencere boyutu.
+
+---
+
+## 7. İş adımları
+
+Her adım `./test.sh` geçince commit (Türkçe mesaj). Push/release kuralları CLAUDE.md'de.
+
+**0. ✅ Hazırlık (2026-12-12)**
+- `git init`, `.gitignore`/`.gitattributes`, MIT `LICENSE` (Ekranda Envanter'dekiyle aynı biçim).
+- Gizli GitHub deposu `ikikodstudio/EkrandaBuyuler` (`gh repo create --private`; kullanıcı izin verdi).
+  Herkese açmak için **mutlaka onay** beklenir.
+
+**v0.1 (26.2)**
+1. ✅ İskelet: Gradle wrapper, Stonecutter + Loom + `26.2-fabric`, `scripts/ortam.sh`, `build.sh`, `test.sh`
+   (dil/sabit metin/kişisel yol denetimleri). Boş mod derlenir, geliştirme istemcisi açılır, mod yüklenir.
+   Sonuç: `./test.sh` geçti; `./test.sh gametest` (`SkeletonTest`) modun yüklendiğini ve giriş noktasının çalıştığını
+   denetliyor, test dünyası açılıyor (`01-iskelet.png`); `./build.sh` → `dist/ekrandabuyuler-0.1.0+mc26.2.jar`.
+   `gametest-max` ve eski sürüm oyun testi düzeneği v0.2'de eklenecek. Yeni oyun testi sınıfı
+   `build.gradle.kts` → `processGametestResources` listesine de yazılır.
+2. `core/` (`LineLimiter`, `ColorRule`, `HighlightTimer`, `ModSettings`) + `config/ConfigStore` + JUnit. Dil dosyaları.
+3. HUD: `HELD_ITEM_TOOLTIP` sarmalayıcı, büyü okuma (eşya + kitap), çizim, solma. Oyun testi + ekran görüntüleri.
+   **Görüntüleri kullanıcıya gösterip satır aralığını ve renkleri onaylatırım.**
+4. Ayar ekranı + B tuşu + Mod Menu (Mod Menu sürümü burada indirilir).
+5. Ekranda Envanter ile birlikte: tavan (§5.2) + `gametest-birlikte`.
+6. Simge (§8'deki 3 fikirden kullanıcının seçtiği), README (TR + EN, dürüst not), CHANGELOG, KONTROL.md, jar `dist/`.
+   Kullanıcı gerçek oyunda denedikten sonra `v0.1.0` etiketi + GitHub release (**onayla**).
+
+**v0.2 (1.21 → 26.4)**
+7. Ekranda Envanter'in sırasıyla düğüm ekleme (26.4 → 26.3 → 26.1 → 1.21.11 → … → 1.21), `gametest-max`.
+   Bilinen farklar: HUD kaydı (1.21.4–1.21.5 katman API'si, 1.21–1.21.3'te `HELD_ITEM_TOOLTIP` yok → `compat/mixin/`
+   içinde küçük mixin), büyü bileşenleri (1.21'den beri var), tuş/ekran olayları. Ayrıntı Ekranda Envanter PLAN.md §2.2.
+8. (İsteğe bağlı) Ekranda Envanter ile `ObjectShare` haberleşmesi (§5.2).
+9. Depoyu herkese açma (**onayla**; önce bütün geçmiş kişisel bilgi için taranır).
+
+---
+
+## 8. Simge fikirleri (Minecraft tarzı piksel, 32×32 çizim → 512×512, kendi tasarımımız)
+
+`scripts/simge-ciz.py` (Ekranda Envanter'deki üreticinin yapısı; çizimler yeni) üç seçeneği `docs/simge-secenekleri/`
+içine üretir; kullanıcı seçer.
+
+1. **Kısayol yuvası + liste:** koyu zeminde vurgulu bir kısayol yuvası, içinde kılıç silueti; yuvanın üstünde
+   modun kendisini anlatan üç kısa yatay çizgi: altın, gri, kırmızı (ad + büyüler + lanet).
+2. **Açık büyü kitabı:** mor-lacivert kapaklı açık kitap; sayfalardan yukarı doğru yükselen piksel kıvılcımlar ve
+   sayfalarda üç renkli satır. "Kitabın içini okuma" fikri.
+3. **Parlayan kılıç + rozet:** çapraz duran, kenarı parıltılı kılıç; sağ alt köşede küçük "V" seviye rozeti
+   (altın zemin). En sade ve küçük boyutta en okunaklı olan.
+
+Oyun dokusu kullanılmaz; renkler ve şekiller bizim. (Modrinth'e yüklenmediği için Modrinth'in yapay zekâ görseli
+kuralı bu projeyi etkilemez; yine de README'de simgenin Claude Code yardımıyla çizildiği yazılır.)
+
+---
+
+## 9. README notu
+
+README'de (TR + EN) dürüst not: **"Claude Code yardımıyla yapıldı; fikir, tasarım ve testler bana ait."**
+Dağıtım yalnızca GitHub Releases (Modrinth'e yüklenmiyor). Held Item Info'dan esinlenildiği, kodunun kullanılmadığı belirtilir.
+
+---
+
+## 10. Kararlar (2026-12-12, önerilerin hepsi kabul)
+
+1. "+K daha" satırı N'nin içinde sayılır (7 büyü, N=5 → 4 büyü + "+3 daha").
+2. Tek seviyeli büyüler sade renkte kalır.
+3. Lanetler hep en üstte.
+4. Ad yukarı kayar, liste aşağıdan yukarı uzar. v0.1'de orta çizgi sınırı (tavan) yeterli.
+5. Ctrl basılıyken B yok sayılır.
+6. ~10 hazır renk arasında dönen düğme; serbest renk yalnız JSON'dan.
+
+Ek kurallar: ipucunda gizlenen büyüler gösterilmez (§4.3, testli); `gametest-birlikte` jar'ı göreli yoldan ya da
+ortam değişkeninden bulur (§5.3); Mod Menu `suggests` içinde (§4.8).
+
+### İlk sorular (arşiv)
+
+1. **Satır sınırı:** N satıra "+K daha" satırı dahil mi? (Öneri: dahil → 7 büyü, N=5 → 4 büyü + "+3 daha".)
+2. **Tek seviyeli büyüler** (Onarım, İpeksi Dokunuş, Sonsuzluk) en yüksek seviye rengini alsın mı? (Öneri: hayır, sade.)
+3. **Sıra:** oyunun ipucu sırası mı, yoksa lanetler hep en üstte mi? (Öneri: lanetler en üstte, "+K daha"nın içinde
+   gizlenmesinler; geri kalanı oyunun sırası.)
+4. **Konum ve çakışma:** ad yukarı kayar, liste adın altına (adın eski yerine) gelir, blok yukarı büyür — uygun mu?
+   Ekranda Envanter için v0.1'de "tavan" (§5.2) yeterli mi, yoksa doğrudan v0.2'deki haberleşmeyi mi yapalım?
+5. **Ctrl+B:** Ctrl basılıyken B'yi yok sayalım mı (anlatıcı kısayoluyla çakışmasın)? (Öneri: evet.)
+6. **Renk seçenekleri:** her renk için ~10 hazır renkli döngülü düğme yeterli mi, yoksa serbest RGB/hex girişi de olsun mu?
+   (Öneri: hazır renkler; serbest renk yalnız JSON'dan.)

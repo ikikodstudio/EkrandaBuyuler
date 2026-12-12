@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "ekrandabuyuler-gametest",
+  "version": "1.0.0",
+  "name": "Ekranda Büyüler Gametest",
+  "environment": "client",
+  "entrypoints": {
+    ${entrypoints}
+  },
+  "depends": {
+    "ekrandabuyuler": "*"
+  }
+}
