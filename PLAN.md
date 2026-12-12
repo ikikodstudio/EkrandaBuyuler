@@ -124,7 +124,8 @@ Kural: Stonecutter koşulları (`//? if >=…`) **yalnızca `compat/` ve `fabric
      doğru çizilir. Blok alttan vanilya adının yerine dayanır, **yukarı doğru büyür** (adın hemen altı can/açlık
      çubukları olduğu için aşağıya yer yok).
 2. Zamanlama: `core/HighlightTimer`, vanilya kuralının birebir aynası (yukarıdaki üç kural + aynı saydamlık formülü),
-   `ClientTickEvents.END_CLIENT_TICK` ile ilerler. Böylece liste adla aynı anda görünür ve aynı şekilde kaybolur.
+   `ClientTickEvents.START_CLIENT_TICK` ile ilerler (vanilya `Hud.tick` kısayol tuşları işlenmeden önce çalışır;
+   tikin sonunda ilerletmek yuva değişiminde bir tik öne kaçıyordu, `TimerSyncTest` yakaladı). Böylece liste adla aynı anda görünür ve aynı şekilde kaybolur.
    Oyun testi her tikte bizim değerimizi vanilyanın özel alanıyla (yalnızca testte, yansıma ile) karşılaştırır.
    - Yedek plan: sapma çıkarsa `compat/mixin/` içinde tek satırlık bir `@Accessor` (yalnızca okuma). v0.1'de gerekmesi beklenmiyor.
 3. F1 açıkken vanilya zaten çizmez; bizim öğe de aynı sarmalayıcı içinde olduğu için çizilmez.
@@ -239,8 +240,9 @@ Ayrıca envanter paneli olmasa bile uzun liste nişangâha kadar çıkabilir (N=
 - Blok, ekran ortasının belli bir altındaki tavan çizgisini geçmez. Sığmayan satırlar "+K daha"ya katılır
   (`LineLimiter` tavanı da hesaba katar, JUnit ile test edilir).
 - Tavan: Ekranda Envanter yüklüyse (`FabricLoader.isModLoaded("ekrandaenvanter")`) ortanın **28 px** altı
-  (envanter panelinin yarı yüksekliği 26 + 2 boşluk); değilse nişangâhı korumak için ortanın **10 px** altı.
-- Bu, 427×240'ta Ekranda Envanter varken ad + 2 büyü + "+K daha" demek. Daha büyük pencerede/küçük GUI ölçeğinde
+  (envanter panelinin yarı yüksekliği 26 + 2 boşluk); değilse ortanın **15 px** altı (3. adımda bulundu: nişangâhın
+  altındaki saldırı göstergesi eşya değişince görünür ve orta+9 … orta+13 arasındadır; 10 px ile ad ona değiyordu).
+- Bu, 427×240'ta Ekranda Envanter yokken 4, varken 3 büyü satırı demek ("+K daha" dahil). Daha büyük pencerede/küçük GUI ölçeğinde
   N satırın hepsi sığar.
 - Zayıf yanı: Ekranda Envanter'in envanter paneli kapalıyken (J) ya da taşınmışken de tavan uygulanır.
 
@@ -321,8 +323,15 @@ Her adım `./test.sh` geçince commit (Türkçe mesaj). Push/release kuralları 
 2. ✅ `core/` (`LineLimiter`, `ColorRule`, `EnchantmentOrder`, `TooltipVisibility`, `HighlightTimer`, `ColorPalette`,
    `ModSettings`) + `config/ConfigStore` + JUnit (45 test). Sayaç vanilyanın duraklatma kuralını da izler:
    `Hud.tick` oyun duraklatılınca çağrılmaz → bizim sayaç da `isPaused()` iken ilerlemez. Renk adı dil anahtarları 4. adımda.
-3. HUD: `HELD_ITEM_TOOLTIP` sarmalayıcı, büyü okuma (eşya + kitap), çizim, solma. Oyun testi + ekran görüntüleri.
-   **Görüntüleri kullanıcıya gösterip satır aralığını ve renkleri onaylatırım.**
+3. ✅ HUD: `HELD_ITEM_TOOLTIP` sarmalayıcı, büyü okuma (eşya + kitap), çizim, solma. Oyun testi + ekran görüntüleri.
+   **Görüntüler kullanıcı onayında** (satır aralığı 10 px, renkler).
+   - Mixin yok. `TimerSyncTest`: 331 tikte bizim zamanlayıcı = vanilya `toolHighlightTimer` (0 fark); senaryolar:
+     yuva değişimi, boş el, aynı tür+ad başka yığın, ad değişimi, hasar değişimi, duraklatma, bildirim süresi ×2,5, eşya atma.
+   - `HudScreenshotTest` (1920×1080, otomatik ölçek 4): 3 büyü (hayatta kalma/yaratıcı), 7 büyü (lanet üstte, "+3 daha"),
+     427×240'ta 7 büyü ("+4 daha"), kitap, ipucunda gizli büyüler / tüm ipucu gizli / büyüsüz / liste kapalı (satır yok),
+     solma (saydamlık 128), GUI ölçeği 2 ve 4. Satırların metni, rengi ve sayısı kodla da denetleniyor.
+   - Bilinen: saldırı göstergesinin "dolu" hali (16×16, canlıya bakarken tam şarjda) orta+25'e iner; o anda adın
+     üstüyle çakışabilir. Nadir; gerekirse 5. adımda tavanla birlikte ele alınır.
 4. Ayar ekranı + B tuşu + Mod Menu (Mod Menu sürümü burada indirilir).
 5. Ekranda Envanter ile birlikte: tavan (§5.2) + `gametest-birlikte`.
 6. Simge (§8'deki 3 fikirden kullanıcının seçtiği), README (TR + EN, dürüst not), CHANGELOG, KONTROL.md, jar `dist/`.
