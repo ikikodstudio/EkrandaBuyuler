@@ -49,6 +49,9 @@ final class TestSupport {
             return mc.reloadResourcePacks();
         });
         context.waitFor(mc -> reload.isDone());
+        // Yükleme ekranı (Mojang) kendi kendine solarak kapanır; görüntüye girmesin
+        context.waitFor(mc -> mc.gui.overlay() == null);
+        context.waitTicks(2);
     }
 
     /** Bildirimleri ve sohbeti temizler (komut çıktısı görüntüyü kapatmasın). Tik ilerletmez. */

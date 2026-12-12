@@ -112,8 +112,32 @@ public final class HudScreenshotTest implements FabricClientGameTest {
                 check(lines(context).size() == 5, "GUI ölçeği " + scale + "'te 5 satır olmalı: " + texts(lines(context)));
                 screenshot(context, "07-gui-olcegi-" + scale);
             }
+
+            // 8. Kalabalık durum çubukları: tam elmas zırh, su altında (kabarcıklar), emilimle 2 sıra sarı kalp
+            setWindow(context, 1920, 1080, 0);
+            crowdedStatusBars(context, world);
+            screenshot(context, "08-zirh-kabarcik-sari-kalp");
+
             setWindow(context, 854, 480, 0);
         }
+    }
+
+    /** Zırh + su altı + emilim (seviye 10 → 20 sarı kalp = 2 sıra; can 10 kalp ile toplam 3 sıra). */
+    private static void crowdedStatusBars(ClientGameTestContext context, TestSingleplayerContext world) {
+        var server = world.getServer();
+        server.runCommand("item replace entity @a armor.head with minecraft:diamond_helmet");
+        server.runCommand("item replace entity @a armor.chest with minecraft:diamond_chestplate");
+        server.runCommand("item replace entity @a armor.legs with minecraft:diamond_leggings");
+        server.runCommand("item replace entity @a armor.feet with minecraft:diamond_boots");
+        server.runCommand("effect give @a minecraft:absorption infinite 9 true");
+        server.runCommand("execute at @a run fill ~-3 ~ ~-3 ~3 ~4 ~3 minecraft:water replace minecraft:air");
+        // Hava 300'den tik başına 1 azalır; 70 tik sonra 2 kabarcık söner, çubuk görünür
+        context.waitTicks(70);
+        boolean ready = context.computeOnClient(mc -> mc.player.getAbsorptionAmount() >= 40f
+                && mc.player.getAirSupply() < mc.player.getMaxAirSupply() && mc.player.getArmorValue() == 20);
+        check(ready, "zırh 20, emilim 40 ve su altında hava azalıyor olmalı");
+        select(context, 1);
+        check(lines(context).size() == 5, "7 büyülü kılıçta 5 satır olmalı: " + texts(lines(context)));
     }
 
     /** Pencere boyutu ve GUI ölçeği (0 = otomatik). */

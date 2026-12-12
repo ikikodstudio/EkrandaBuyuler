@@ -3,8 +3,15 @@ package com.ikikodstudio.ekrandabuyuler.fabric;
 import com.ikikodstudio.ekrandabuyuler.EkrandaBuyuler;
 import com.ikikodstudio.ekrandabuyuler.compat.GuiCanvas;
 import com.ikikodstudio.ekrandabuyuler.hud.EnchantmentHud;
+import com.ikikodstudio.ekrandabuyuler.input.ModKeys;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+// 26.1: KeyMappingHelper (önceden KeyBindingHelper)
+//? if >=26.1 {
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+//?} else {
+/*import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+*///?}
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.loader.api.FabricLoader;
@@ -20,6 +27,13 @@ public final class EkrandaBuyulerFabric implements ClientModInitializer {
         // tuşuyla yuva değişince bir tik erken başlatıyordu (TimerSyncTest yakaladı)
         ClientTickEvents.START_CLIENT_TICK.register(EnchantmentHud.INSTANCE::tick);
         registerHud();
+
+        //? if >=26.1 {
+        KeyMappingHelper.registerKeyMapping(ModKeys.create());
+        //?} else {
+        /*KeyBindingHelper.registerKeyBinding(ModKeys.create());
+        *///?}
+        ClientTickEvents.END_CLIENT_TICK.register(ModKeys::tick);
     }
 
     /**

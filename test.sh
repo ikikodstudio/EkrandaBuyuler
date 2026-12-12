@@ -3,6 +3,7 @@
 #   ./test.sh          → dil dosyası + sabit metin + kişisel yol denetimi, JUnit, derleme
 #   ./test.sh client   → geliştirme istemcisini açar (gradlew runClient, çalışma klasörü ./run)
 #   ./test.sh gametest [düğüm] → otomatik istemci testi + ekran görüntüleri (build/ekran-goruntuleri/<düğüm>/)
+#   ./test.sh gametest-modmenu [düğüm] → aynı test, Mod Menu yüklüyken
 set -euo pipefail
 cd "$(dirname "$0")"
 source scripts/ortam.sh
@@ -119,8 +120,18 @@ PY
         echo "Ekran görüntüleri:"
         ls -1 "$PWD/$hedef"/*.png 2>/dev/null || echo "   (bulunamadı)"
         ;;
+    gametest-modmenu)
+        # Aynı oyun testi, Mod Menu yüklüyken (modun Mod Menu girişi de denenir). Mod Menu jar'a girmez.
+        ./gradlew -Pekranda.modmenu=true ":$dugum:runClientGameTest"
+        hedef="build/ekran-goruntuleri/$dugum-modmenu"
+        rm -rf "$hedef" && mkdir -p "$hedef"
+        cp versions/"$dugum"/build/run/clientGameTest/screenshots/*.png "$hedef"/ 2>/dev/null || true
+        echo
+        echo "Ekran görüntüleri:"
+        ls -1 "$PWD/$hedef"/*.png 2>/dev/null || echo "   (bulunamadı)"
+        ;;
     *)
-        echo "Kullanım: ./test.sh [check|client|gametest] [düğüm]" >&2
+        echo "Kullanım: ./test.sh [check|client|gametest|gametest-modmenu] [düğüm]" >&2
         exit 2
         ;;
 esac

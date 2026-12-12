@@ -324,15 +324,31 @@ Her adım `./test.sh` geçince commit (Türkçe mesaj). Push/release kuralları 
    `ModSettings`) + `config/ConfigStore` + JUnit (45 test). Sayaç vanilyanın duraklatma kuralını da izler:
    `Hud.tick` oyun duraklatılınca çağrılmaz → bizim sayaç da `isPaused()` iken ilerlemez. Renk adı dil anahtarları 4. adımda.
 3. ✅ HUD: `HELD_ITEM_TOOLTIP` sarmalayıcı, büyü okuma (eşya + kitap), çizim, solma. Oyun testi + ekran görüntüleri.
-   **Görüntüler kullanıcı onayında** (satır aralığı 10 px, renkler).
+   **Kullanıcı onayladı (2026-12-12):** satır aralığı 10 px, renkler ve küçük ekranda 4 satır sınırı kalıyor.
    - Mixin yok. `TimerSyncTest`: 331 tikte bizim zamanlayıcı = vanilya `toolHighlightTimer` (0 fark); senaryolar:
      yuva değişimi, boş el, aynı tür+ad başka yığın, ad değişimi, hasar değişimi, duraklatma, bildirim süresi ×2,5, eşya atma.
    - `HudScreenshotTest` (1920×1080, otomatik ölçek 4): 3 büyü (hayatta kalma/yaratıcı), 7 büyü (lanet üstte, "+3 daha"),
      427×240'ta 7 büyü ("+4 daha"), kitap, ipucunda gizli büyüler / tüm ipucu gizli / büyüsüz / liste kapalı (satır yok),
      solma (saydamlık 128), GUI ölçeği 2 ve 4. Satırların metni, rengi ve sayısı kodla da denetleniyor.
    - Bilinen: saldırı göstergesinin "dolu" hali (16×16, canlıya bakarken tam şarjda) orta+25'e iner; o anda adın
-     üstüyle çakışabilir. Nadir; gerekirse 5. adımda tavanla birlikte ele alınır.
-4. Ayar ekranı + B tuşu + Mod Menu (Mod Menu sürümü burada indirilir).
+     üstüyle çakışabilir. **Karar: 5. adımda ele alınacak.**
+   - `08-zirh-kabarcik-sari-kalp` (kullanıcı isteği): tam elmas zırh + su altı + emilim X (3 kalp sırası). Bulgu: listenin
+     alttaki iki satırı ("Savurma I", "+3 daha") zırh simgeleri ve en üst sarı kalp sırasıyla çakışıyor; kabarcıklar
+     (sağ sütun, h−49) çakışmıyor. Vanilya adı da çok sıralı kalpte zırh sırasına değebilir (yalnızca daha dar).
+     **Öneri (5. adım):** sol/sağ durum çubuklarının üst kenarını vanilya formülüyle hesapla (kalp sırası =
+     ⌈(en çok can + emilim) / 20⌉, sıra aralığı max(10 − (sıra − 2), 3), zırh bir sıra yukarıda; sağda yiyecek,
+     hava, binek canı). Bir satır ortadaki 20 px'lik boşluktan genişse bloğun tabanını o kenarın üstüne çek; tavan
+     aynı kalır, sığmayanlar "+K daha"ya girer. Hesap `core/` içinde (JUnit), oyun testinde 08 ile denetlenir.
+4. ✅ Ayar ekranı + B tuşu + Mod Menu (Mod Menu sürümü burada indirilir).
+   - Mod Menu **20.0.5** (Modrinth'te 26.2 için en yeni kararlı, 2026-12-10). `modCompileOnly`; jar'a girmez;
+     `fabric.mod.json` → `suggests`. `./test.sh gametest-modmenu` aynı testleri Mod Menu yüklüyken çalıştırır ve
+     modun Mod Menu girişinin `SettingsScreen` açtığını denetler (görüntü 14).
+   - Ctrl+B ve (yalnızca macOS'ta) Cmd+B ekranı açmaz: vanilya anlatıcı kısayolu macOS'ta Cmd+B
+     (`InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY`). Ctrl her sistemde yok sayılır.
+   - Ayar ekranı: solda 5 ayar (liste, en fazla satır 1–10, 3 renk düğmesi), sağda örnek 7 büyülü kılıçla canlı
+     önizleme; "Varsayılana dön", "Bitti". `SettingsScreenTest` gerçek fare tıklamalarıyla dener, dosyayı diskten
+     yeniden okur. Görüntüler: 10 (TR), 11 (değişmiş), 12 (EN), 13 (Kontroller → "Ekranda Büyüler" → B).
+   - `LangKeysTest`: 10 hazır renk adı, "Özel" ve "+K daha" anahtarları iki dil dosyasında da var.
 5. Ekranda Envanter ile birlikte: tavan (§5.2) + `gametest-birlikte`.
 6. Simge (§8'deki 3 fikirden kullanıcının seçtiği), README (TR + EN, dürüst not), CHANGELOG, KONTROL.md, jar `dist/`.
    Kullanıcı gerçek oyunda denedikten sonra `v0.1.0` etiketi + GitHub release (**onayla**).

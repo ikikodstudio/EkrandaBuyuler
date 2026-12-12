@@ -13,6 +13,11 @@ val requiredJava: JavaVersion = when {
     else -> JavaVersion.VERSION_21
 }
 
+repositories {
+    // Mod Menu (isteğe bağlı; yalnızca derleme için)
+    maven("https://maven.terraformersmc.com/releases/") { name = "TerraformersMC" }
+}
+
 dependencies {
     minecraft("com.mojang:minecraft:${sc.current.version}")
     // Karartılmış sürümlerde (1.21.x) Mojang adlarını uygular; 26.1+ için etkisizdir
@@ -21,6 +26,12 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
     // Tam Fabric API: fabric.mod.json "fabric-api" kimliğine bağlı ve oyuncuda da tam paket bulunur.
     modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
+
+    // Mod Menu zorunlu değil (fabric.mod.json "suggests"); jar'a girmez. Geliştirme istemcisinde/oyun testinde
+    // yalnızca -Pekranda.modmenu=true ile yüklenir (./test.sh gametest-modmenu)
+    val modMenu = "com.terraformersmc:modmenu:${sc.properties["deps.modmenu"]}"
+    modCompileOnly(modMenu)
+    if (providers.gradleProperty("ekranda.modmenu").orNull == "true") modLocalRuntime(modMenu)
 
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -37,6 +48,12 @@ fabricApi {
         enableClientGameTests = true
         eula = false                   // EULA kullanıcı adına kabul edilmez (tek oyunculu testte gerekmez)
     }
+}
+
+// Oyun testi Mod Menu girişini dener (gametest/ModMenuCheck, yalnızca Mod Menu yüklüyken çalışır).
+// "gametest" kaynak kümesi yukarıdaki configureTests ile oluştuğu için bu satır onun arkasında.
+dependencies {
+    "gametestCompileOnly"("com.terraformersmc:modmenu:${sc.properties["deps.modmenu"]}")
 }
 
 loom {
@@ -85,7 +102,7 @@ tasks {
 
     named<ProcessResources>("processGametestResources") {
         // Yeni oyun testi sınıfı eklenince buraya da yaz
-        val tests = listOf("SkeletonTest", "TimerSyncTest", "HudScreenshotTest")
+        val tests = listOf("SkeletonTest", "TimerSyncTest", "HudScreenshotTest", "SettingsScreenTest")
             .joinToString(", ") { "\"com.ikikodstudio.ekrandabuyuler.gametest.$it\"" }
         val entrypoints = "\"fabric-client-gametest\": [$tests]"
         inputs.property("entrypoints", entrypoints)

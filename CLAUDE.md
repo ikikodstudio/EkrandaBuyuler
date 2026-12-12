@@ -46,12 +46,14 @@ yapısı, betikleri ve kodu kopyalanabilir.
 - `./test.sh client` → geliştirme istemcisi (`run/`, `lang:tr_tr`)
 - `./test.sh gametest` → otomatik test dünyası, büyülü kılıç/kitap, görüntüler `build/ekran-goruntuleri/`
   (ekran izni gerekmez). Görsel değişiklikten sonra çalıştır ve görüntülere bak.
+- `./test.sh gametest-modmenu` → aynı oyun testleri Mod Menu yüklüyken (görüntüler `build/ekran-goruntuleri/<düğüm>-modmenu/`)
+- Yeni oyun testi sınıfı → `build.gradle.kts` içindeki `processGametestResources` listesine de ekle.
 - `./test.sh gametest-birlikte` → Ekranda Envanter'in jar'ı ile birlikte (git'e girmeyen `yan-modlar/` üzerinden)
 - **`runDirectory = run/` yalnızca `client` çalıştırma ayarına verilir** (oyun testi kendi klasörünü her seferinde siler).
 
 ## Araç sürümleri
 Gradle 9.9.3 · Loom 1.19.7 · Stonecutter 0.10.1 + loom-back-compat 0.4.3 · Fabric Loader 0.20.1 ·
-Fabric API 0.161.1+26.2 · Java 25 · Mod Menu: 4. adımda belirlenecek (yalnızca `modCompileOnly`)
+Fabric API 0.161.1+26.2 · Java 25 · Mod Menu 20.0.5 (yalnızca `modCompileOnly`, `suggests`)
 
 ## Tasarım ilkeleri
 - Sade: az ayar, iyi varsayılanlar. Vanilya davranışını bozma: mod kapalıyken ya da büyüsüz eşyada görüntü vanilyayla aynı.

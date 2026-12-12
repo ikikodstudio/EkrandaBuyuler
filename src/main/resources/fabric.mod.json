@@ -10,6 +10,9 @@
   "entrypoints": {
     "client": [
       "com.ikikodstudio.ekrandabuyuler.fabric.EkrandaBuyulerFabric"
+    ],
+    "modmenu": [
+      "com.ikikodstudio.ekrandabuyuler.fabric.ModMenuEntry"
     ]
   },
   "depends": {
@@ -17,5 +20,8 @@
     "minecraft": "${minecraft}",
     "java": ">=${java}",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }
