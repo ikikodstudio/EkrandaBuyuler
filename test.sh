@@ -114,6 +114,8 @@ PY
         rm -rf "$hedef" && mkdir -p "$hedef"
         cp versions/"$dugum"/build/run/clientGameTest/screenshots/*.png "$hedef"/ 2>/dev/null || true
         echo
+        echo "Zamanlayıcı eşleşmesi (TimerSyncTest):"
+        grep -ho '\[sayaç\].*' versions/"$dugum"/build/run/clientGameTest/logs/latest.log || echo "   (bulunamadı)"
         echo "Ekran görüntüleri:"
         ls -1 "$PWD/$hedef"/*.png 2>/dev/null || echo "   (bulunamadı)"
         ;;

@@ -85,7 +85,7 @@ tasks {
 
     named<ProcessResources>("processGametestResources") {
         // Yeni oyun testi sınıfı eklenince buraya da yaz
-        val tests = listOf("SkeletonTest")
+        val tests = listOf("SkeletonTest", "TimerSyncTest", "HudScreenshotTest")
             .joinToString(", ") { "\"com.ikikodstudio.ekrandabuyuler.gametest.$it\"" }
         val entrypoints = "\"fabric-client-gametest\": [$tests]"
         inputs.property("entrypoints", entrypoints)

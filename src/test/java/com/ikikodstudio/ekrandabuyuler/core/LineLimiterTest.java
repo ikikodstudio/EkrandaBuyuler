@@ -54,8 +54,10 @@ class LineLimiterTest {
 
     @Test
     void tavanaSigdirma() {
-        // 427×240 arayüz: ad y=181, tavan = orta (120) + 10 = 130, satır 10 px → 5 satır
-        assertEquals(5, LineLimiter.fittingLines(181, 130, 10));
+        // 427×240 arayüz: ad y=181, tavan = orta (120) + 15 = 135, satır 10 px → 4 satır
+        assertEquals(4, LineLimiter.fittingLines(181, 135, 10));
+        // 480×270 (1920×1080, otomatik ölçek 4): ad y=211, tavan 150 → 6 satır
+        assertEquals(6, LineLimiter.fittingLines(211, 150, 10));
         // Ekranda Envanter yüklüyken tavan = 120 + 28 = 148 → 3 satır
         assertEquals(3, LineLimiter.fittingLines(181, 148, 10));
         assertEquals(0, LineLimiter.fittingLines(130, 130, 10));

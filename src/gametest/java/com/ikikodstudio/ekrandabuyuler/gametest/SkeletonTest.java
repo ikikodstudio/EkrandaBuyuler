@@ -25,7 +25,7 @@ public final class SkeletonTest implements FabricClientGameTest {
             // 26.2: Fabric oyun testi API'si getConnection() (sürüm farkları v0.2'de gametest/compat/ içine)
             world.getConnection().waitForChunksRender();
             context.waitTicks(20);
-            context.takeScreenshot(TestScreenshotOptions.of("01-iskelet").disableCounterPrefix());
+            context.takeScreenshot(TestScreenshotOptions.of("00-iskelet").disableCounterPrefix());
         }
     }
 
