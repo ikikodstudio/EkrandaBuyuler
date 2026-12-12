@@ -236,8 +236,8 @@ tum_surumler() {
     rm -rf "$kok" && mkdir -p "$kok"
     local ozet="$kok/ozet.md"
     {
-        echo "| Düğüm | check | gametest | max | birlikte | max+birlikte | modmenu | Pencere öne geldi | Sayaç |"
-        echo "|---|---|---|---|---|---|---|---|---|"
+        echo "| Düğüm | Minecraft | Jar | check | gametest | max | birlikte | max+birlikte | modmenu | Pencere öne geldi | Sayaç |"
+        echo "|---|---|---|---|---|---|---|---|---|---|---|"
     } > "$ozet"
     adim() {  # adim <düğüm> <ad> <test.sh argümanları...> → geçti / KALDI / — (atlandı)
         local d="$1" a="$2" kod=0
@@ -246,9 +246,12 @@ tum_surumler() {
         "$0" "$@" > "$kok/$d-$a.log" 2>&1 || kod=$?
         case "$kod" in 0) echo "geçti" ;; 2) echo "—" ;; *) echo "KALDI" ;; esac
     }
-    local d c g m b mb mm odak sayac
+    local d c g m b mb mm odak sayac jar
     for d in $(tum_dugumler); do
+        rm -rf versions/"$d"/build/libs  # eski adlı jar kalmasın
         c=$(adim "$d" check check "$d")
+        # check jar'ı derler (max adımı libs/ klasörünü silip yeniden derler; ad aynı)
+        jar=$(ls -1 versions/"$d"/build/libs/*.jar 2>/dev/null | grep -v -- '-sources\.jar$' | head -n 1 | xargs -n 1 basename 2>/dev/null || true)
         g=$(adim "$d" gametest gametest "$d")
         sayac=$(grep -ho '\[sayaç\].*' "$kok/$d-gametest.log" 2>/dev/null | tail -n 1 | sed 's/|/\\|/g' || true)
         m=$(adim "$d" max gametest-max "$d")
@@ -256,7 +259,7 @@ tum_surumler() {
         mb=$(adim "$d" max-birlikte gametest-max "$d" birlikte)
         mm=$(adim "$d" modmenu gametest-modmenu "$d")
         odak=$(cat "$kok/$d"-*.log | grep -c 'test penceresi öne geldi' || true)
-        echo "| $d | $c | $g | $m | $b | $mb | $mm | $([ "$odak" = 0 ] && echo hayır || echo "EVET ($odak test)") | ${sayac:-?} |" >> "$ozet"
+        echo "| $d | $(toml_oku "$d" mod.mc_title) | ${jar:-?} | $c | $g | $m | $b | $mb | $mm | $([ "$odak" = 0 ] && echo hayır || echo "EVET ($odak test)") | ${sayac:-?} |" >> "$ozet"
     done
     echo
     cat "$ozet"
