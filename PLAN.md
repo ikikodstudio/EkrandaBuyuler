@@ -773,3 +773,13 @@ pencere odağı izleyicisi), CLAUDE.md. Etkin Stonecutter sürümü hep 26.2 kal
   (`com.mojang.renderpearl` çizim hattı paketi, `Player.invulnerableTime` → `damageCooldownTime`).
 - Sonuç: `check` 79 JUnit ✔; `gametest` ✔ (sayaç 331/0, 22 görüntü, 18 eylem çubuğu dahil); `gametest-birlikte` ✔
   (EE `0.2.0+mc26.3`); `gametest-modmenu` ✔ (21.0.3); pencere hiçbirinde öne gelmedi.
+
+**26.1 ✅ (2026-12-12):** kod değişikliği gerekmedi (`Gui`/`Hud` ve `setScreen` dalları 0. aşamada yazılmıştı).
+- Vanilya karşılaştırması (26.2 `Hud` ↔ 26.1 `Gui`): durum çubukları, ad, eylem çubuğu, sayaç aynı (yalnızca
+  bağlamsal çubuk sınıf adları farklı).
+- Sonuç: `check` ✔; `gametest` ✔ (sayaç 331/0, 22 görüntü); `gametest-birlikte` ✔ (EE `0.2.0+mc26.1.2`);
+  `gametest-modmenu` ✔ (18.0.2); pencere öne gelmedi.
+- Ön inceleme (1.21–1.21.11, bytecode): durum çubukları, binek canı, ad ve sayaç kuralı 26.x ile aynı (1.21–1.21.1'de
+  kabarcıklar `renderPlayerHealth` içinde ama yeri ve görünme koşulu aynı). **Plan dışı küçük fark:** ≤1.21.5'te
+  eylem çubuğu yazısı alfa > 8 iken çizilir (sonrasında alfa > 0); engel süre > 0 iken sayıldığı için liste yazının
+  son ~1 karesinde (göz fark etmez) hâlâ yukarıdadır. Ayrı dal açılmadı.
